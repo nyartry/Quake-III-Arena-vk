@@ -40,18 +40,18 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 //============================================
 
-char *Sys_GetCurrentUser( void )
+char* Sys_GetCurrentUser(void)
 {
 	static char s_userName[1024];
-	unsigned long size = sizeof( s_userName );
+	unsigned long size = sizeof(s_userName);
 
 
-	if ( !GetUserName( s_userName, &size ) )
-		strcpy( s_userName, "player" );
+	if (!GetUserName(s_userName, &size))
+		strcpy(s_userName, "player");
 
-	if ( !s_userName[0] )
+	if (!s_userName[0])
 	{
-		strcpy( s_userName, "player" );
+		strcpy(s_userName, "player");
 	}
 
 	return s_userName;
@@ -63,12 +63,13 @@ Sys_Milliseconds
 ================
 */
 int			sys_timeBase;
-int Sys_Milliseconds (void)
+int Sys_Milliseconds(void)
 {
 	int			sys_curtime;
 	static qboolean	initialized = qfalse;
 
-	if (!initialized) {
+	if (!initialized)
+	{
 		sys_timeBase = timeGetTime();
 		initialized = qtrue;
 	}
@@ -83,9 +84,10 @@ Sys_LowPhysicalMemory()
 ==================
 */
 
-qboolean Sys_LowPhysicalMemory() {
+qboolean Sys_LowPhysicalMemory()
+{
 	MEMORYSTATUS stat;
-  GlobalMemoryStatus (&stat);
+	GlobalMemoryStatus(&stat);
 	return (stat.dwTotalPhys <= MEM_THRESHOLD) ? qtrue : qfalse;
 }
 
@@ -96,36 +98,38 @@ Sys_Error
 Show the early console as an error dialog
 =============
 */
-void QDECL Sys_Error( const char *error, ... ) {
+void QDECL Sys_Error(const char* error, ...)
+{
 	va_list		argptr;
 	char		text[4096];
-    MSG        msg;
+	MSG        msg;
 
-	va_start (argptr, error);
-	vsprintf (text, error, argptr);
-	va_end (argptr);
+	va_start(argptr, error);
+	vsprintf(text, error, argptr);
+	va_end(argptr);
 
-	Conbuf_AppendText( text );
-	Conbuf_AppendText( "\n" );
+	Conbuf_AppendText(text);
+	Conbuf_AppendText("\n");
 
-	Sys_SetErrorText( text );
-	Sys_ShowConsole( 1, qtrue );
+	Sys_SetErrorText(text);
+	Sys_ShowConsole(1, qtrue);
 
-	timeEndPeriod( 1 );
+	timeEndPeriod(1);
 
 	IN_Shutdown();
 
 	// wait for the user to quit
-	while ( 1 ) {
-		if (!GetMessage (&msg, NULL, 0, 0))
-			Com_Quit_f ();
-		TranslateMessage (&msg);
-      	DispatchMessage (&msg);
+	while (1)
+	{
+		if (!GetMessage(&msg, NULL, 0, 0))
+			Com_Quit_f();
+		TranslateMessage(&msg);
+		DispatchMessage(&msg);
 	}
 
 	Sys_DestroyConsole();
 
-	exit (1);
+	exit(1);
 }
 
 /*
@@ -133,12 +137,13 @@ void QDECL Sys_Error( const char *error, ... ) {
 Sys_Quit
 ==============
 */
-void Sys_Quit( void ) {
-	timeEndPeriod( 1 );
+void Sys_Quit(void)
+{
+	timeEndPeriod(1);
 	IN_Shutdown();
 	Sys_DestroyConsole();
 
-	exit (0);
+	exit(0);
 }
 
 /*
@@ -146,8 +151,9 @@ void Sys_Quit( void ) {
 Sys_Print
 ==============
 */
-void Sys_Print( const char *msg ) {
-	Conbuf_AppendText( msg );
+void Sys_Print(const char* msg)
+{
+	Conbuf_AppendText(msg);
 }
 
 
@@ -156,11 +162,12 @@ void Sys_Print( const char *msg ) {
 Sys_Cwd
 ==============
 */
-char *Sys_Cwd( void ) {
+char* Sys_Cwd(void)
+{
 	static char cwd[MAX_OSPATH];
 
-	_getcwd( cwd, sizeof( cwd ) - 1 );
-	cwd[MAX_OSPATH-1] = 0;
+	_getcwd(cwd, sizeof(cwd) - 1);
+	cwd[MAX_OSPATH - 1] = 0;
 
 	return cwd;
 }
@@ -176,17 +183,19 @@ Search all the drives to see if there is a valid CD to grab
 the cddir from
 ================
 */
-qboolean Sys_ScanForCD( void ) {
+qboolean Sys_ScanForCD(void)
+{
 	static char	cddir[MAX_OSPATH];
 	char		drive[4];
-	FILE		*f;
+	FILE* f;
 	char		test[MAX_OSPATH];
-#if 0
+	#if 0
 	// don't override a cdpath on the command line
-	if ( strstr( sys_cmdline, "cdpath" ) ) {
+	if (strstr(sys_cmdline, "cdpath"))
+	{
 		return;
 	}
-#endif
+	#endif
 
 	drive[0] = 'c';
 	drive[1] = ':';
@@ -194,26 +203,32 @@ qboolean Sys_ScanForCD( void ) {
 	drive[3] = 0;
 
 	// scan the drives
-	for ( drive[0] = 'c' ; drive[0] <= 'z' ; drive[0]++ ) {
-		if ( GetDriveType (drive) != DRIVE_CDROM ) {
+	for (drive[0] = 'c'; drive[0] <= 'z'; drive[0]++)
+	{
+		if (GetDriveType(drive) != DRIVE_CDROM)
+		{
 			continue;
 		}
 
-		sprintf (cddir, "%s%s", drive, CD_BASEDIR);
-		sprintf (test, "%s\\%s", cddir, CD_EXE);
-		f = fopen( test, "r" );
-		if ( f ) {
-			fclose (f);
+		sprintf(cddir, "%s%s", drive, CD_BASEDIR);
+		sprintf(test, "%s\\%s", cddir, CD_EXE);
+		f = fopen(test, "r");
+		if (f)
+		{
+			fclose(f);
 			return qtrue;
-    } else {
-      sprintf(cddir, "%s%s", drive, CD_BASEDIR_LINUX);
-      sprintf(test, "%s\\%s", cddir, CD_EXE_LINUX);
-  		f = fopen( test, "r" );
-	  	if ( f ) {
-		  	fclose (f);
-			  return qtrue;
-      }
-    }
+		}
+		else
+		{
+			sprintf(cddir, "%s%s", drive, CD_BASEDIR_LINUX);
+			sprintf(test, "%s\\%s", cddir, CD_EXE_LINUX);
+			f = fopen(test, "r");
+			if (f)
+			{
+				fclose(f);
+				return qtrue;
+			}
+		}
 	}
 
 	return qfalse;
@@ -226,20 +241,24 @@ Sys_GetClipboardData
 
 ================
 */
-char *Sys_GetClipboardData( void ) {
-	char *data = NULL;
-	char *cliptext;
+char* Sys_GetClipboardData(void)
+{
+	char* data = NULL;
+	char* cliptext;
 
-	if ( OpenClipboard( NULL ) != 0 ) {
+	if (OpenClipboard(NULL) != 0)
+	{
 		HANDLE hClipboardData;
 
-		if ( ( hClipboardData = GetClipboardData( CF_TEXT ) ) != 0 ) {
-			if ( ( cliptext = GlobalLock( hClipboardData ) ) != 0 ) {
-				data = Z_Malloc( GlobalSize( hClipboardData ) + 1 );
-				Q_strncpyz( data, cliptext, GlobalSize( hClipboardData ) );
-				GlobalUnlock( hClipboardData );
-				
-				strtok( data, "\n\r\b" );
+		if ((hClipboardData = GetClipboardData(CF_TEXT)) != 0)
+		{
+			if ((cliptext = GlobalLock(hClipboardData)) != 0)
+			{
+				data = Z_Malloc(GlobalSize(hClipboardData) + 1);
+				Q_strncpyz(data, cliptext, GlobalSize(hClipboardData));
+				GlobalUnlock(hClipboardData);
+
+				strtok(data, "\n\r\b");
 			}
 		}
 		CloseClipboard();
@@ -262,12 +281,15 @@ Sys_UnloadDll
 
 =================
 */
-void Sys_UnloadDll( void *dllHandle ) {
-	if ( !dllHandle ) {
+void Sys_UnloadDll(void* dllHandle)
+{
+	if (!dllHandle)
+	{
 		return;
 	}
-	if ( !FreeLibrary( dllHandle ) ) {
-		Com_Error (ERR_FATAL, "Sys_UnloadDll FreeLibrary failed");
+	if (!FreeLibrary(dllHandle))
+	{
+		Com_Error(ERR_FATAL, "Sys_UnloadDll FreeLibrary failed");
 	}
 }
 
@@ -280,100 +302,109 @@ Used to load a development dll instead of a virtual machine
 TTimo: added some verbosity in debug
 =================
 */
-extern char		*FS_BuildOSPath( const char *base, const char *game, const char *qpath );
+extern char* FS_BuildOSPath(const char* base, const char* game, const char* qpath);
 
 // fqpath param added 7/20/02 by T.Ray - Sys_LoadDll is only called in vm.c at this time
 // fqpath will be empty if dll not loaded, otherwise will hold fully qualified path of dll module loaded
 // fqpath buffersize must be at least MAX_QPATH+1 bytes long
-void * QDECL Sys_LoadDll( const char *name, char *fqpath , int (QDECL **entryPoint)(size_t, ...),
-				  int (QDECL *systemcalls)(size_t, ...) ) {
+void* QDECL Sys_LoadDll(const char* name, char* fqpath, int (QDECL** entryPoint)(size_t, ...),
+						int (QDECL* systemcalls)(size_t, ...))
+{
 	static int	lastWarning = 0;
 	HINSTANCE	libHandle;
-	void	(QDECL *dllEntry)( int (QDECL *syscallptr)(size_t, ...) );
-	char	*basepath;
-	char	*cdpath;
-	char	*gamedir;
-	char	*fn;
-#ifdef NDEBUG
+	void	(QDECL * dllEntry)(int (QDECL * syscallptr)(size_t, ...));
+	char* basepath;
+	char* cdpath;
+	char* gamedir;
+	char* fn;
+	#ifdef NDEBUG
 	int		timestamp;
-  int   ret;
-#endif
+	int   ret;
+	#endif
 	char	filename[MAX_QPATH];
 
-	*fqpath = 0 ;		// added 7/20/02 by T.Ray
+	*fqpath = 0;		// added 7/20/02 by T.Ray
 
-#ifdef _M_X64
-	Com_sprintf( filename, sizeof( filename ), "%sx64.dll", name );
-#elif defined(_ARM_)
-	Com_sprintf( filename, sizeof( filename ), "%sarm.dll", name );
-#else
-    Com_sprintf(filename, sizeof(filename), "%sx86.dll", name);
-#endif
+	#ifdef _M_X64
+	Com_sprintf(filename, sizeof(filename), "%sx64.dll", name);
+	#elif defined(_ARM_)
+	Com_sprintf(filename, sizeof(filename), "%sarm.dll", name);
+	#else
+	Com_sprintf(filename, sizeof(filename), "%sx86.dll", name);
+	#endif
 
-#ifdef NDEBUG
+	#ifdef NDEBUG
 	timestamp = Sys_Milliseconds();
-	if( ((timestamp - lastWarning) > (5 * 60000)) && !Cvar_VariableIntegerValue( "dedicated" )
-		&& !Cvar_VariableIntegerValue( "com_blindlyLoadDLLs" ) ) {
-		if (FS_FileExists(filename)) {
+	if (((timestamp - lastWarning) > (5 * 60000)) && !Cvar_VariableIntegerValue("dedicated")
+		&& !Cvar_VariableIntegerValue("com_blindlyLoadDLLs"))
+	{
+		if (FS_FileExists(filename))
+		{
 			lastWarning = timestamp;
-			ret = MessageBoxEx( NULL, "You are about to load a .DLL executable that\n"
-				  "has not been verified for use with Quake III Arena.\n"
-				  "This type of file can compromise the security of\n"
-				  "your computer.\n\n"
-				  "Select 'OK' if you choose to load it anyway.",
-				  "Security Warning", MB_OKCANCEL | MB_ICONEXCLAMATION | MB_DEFBUTTON2 | MB_TOPMOST | MB_SETFOREGROUND,
-				  MAKELANGID( LANG_NEUTRAL, SUBLANG_DEFAULT ) );
-			if( ret != IDOK ) {
+			ret = MessageBoxEx(NULL, "You are about to load a .DLL executable that\n"
+							   "has not been verified for use with Quake III Arena.\n"
+							   "This type of file can compromise the security of\n"
+							   "your computer.\n\n"
+							   "Select 'OK' if you choose to load it anyway.",
+							   "Security Warning", MB_OKCANCEL | MB_ICONEXCLAMATION | MB_DEFBUTTON2 | MB_TOPMOST | MB_SETFOREGROUND,
+							   MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT));
+			if (ret != IDOK)
+			{
 				return NULL;
 			}
 		}
 	}
-#endif
+	#endif
 
-    // @pjb: allowing use of DLLs in different paths for this build
+	// @pjb: allowing use of DLLs in different paths for this build
 
-	libHandle = LoadLibrary( filename );
-  if (libHandle)
-    Com_Printf("LoadLibrary '%s' ok\n", filename);
-  else
-    Com_Printf("LoadLibrary '%s' failed\n", filename);
-	if ( !libHandle ) {
-	basepath = Cvar_VariableString( "fs_basepath" );
-	cdpath = Cvar_VariableString( "fs_cdpath" );
-	gamedir = Cvar_VariableString( "fs_game" );
+	libHandle = LoadLibrary(filename);
+	if (libHandle)
+		Com_Printf("LoadLibrary '%s' ok\n", filename);
+	else
+		Com_Printf("LoadLibrary '%s' failed\n", filename);
+	if (!libHandle)
+	{
+		basepath = Cvar_VariableString("fs_basepath");
+		cdpath = Cvar_VariableString("fs_cdpath");
+		gamedir = Cvar_VariableString("fs_game");
 
-	fn = FS_BuildOSPath( basepath, gamedir, filename );
-	libHandle = LoadLibrary( fn );
-  if (libHandle)
-    Com_Printf("LoadLibrary '%s' ok\n", fn);
-  else
-    Com_Printf("LoadLibrary '%s' failed\n", fn);
+		fn = FS_BuildOSPath(basepath, gamedir, filename);
+		libHandle = LoadLibrary(fn);
+		if (libHandle)
+			Com_Printf("LoadLibrary '%s' ok\n", fn);
+		else
+			Com_Printf("LoadLibrary '%s' failed\n", fn);
 
-	if ( !libHandle ) {
-		if( cdpath[0] ) {
-			fn = FS_BuildOSPath( cdpath, gamedir, filename );
-			libHandle = LoadLibrary( fn );
-      if (libHandle)
-        Com_Printf("LoadLibrary '%s' ok\n", fn);
-      else
-        Com_Printf("LoadLibrary '%s' failed\n", fn);
-		}
+		if (!libHandle)
+		{
+			if (cdpath[0])
+			{
+				fn = FS_BuildOSPath(cdpath, gamedir, filename);
+				libHandle = LoadLibrary(fn);
+				if (libHandle)
+					Com_Printf("LoadLibrary '%s' ok\n", fn);
+				else
+					Com_Printf("LoadLibrary '%s' failed\n", fn);
+			}
 
-		if ( !libHandle ) {
-			return NULL;
+			if (!libHandle)
+			{
+				return NULL;
+			}
 		}
 	}
-	}
 
-	dllEntry = ( void (QDECL *)( int (QDECL *)( size_t, ... ) ) )GetProcAddress( libHandle, "dllEntry" ); 
-	*entryPoint = (int (QDECL *)(size_t,...))GetProcAddress( libHandle, "vmMain" );
-	if ( !*entryPoint || !dllEntry ) {
-		FreeLibrary( libHandle );
+	dllEntry = (void (QDECL*)(int (QDECL*)(size_t, ...)))GetProcAddress(libHandle, "dllEntry");
+	*entryPoint = (int (QDECL*)(size_t, ...))GetProcAddress(libHandle, "vmMain");
+	if (!*entryPoint || !dllEntry)
+	{
+		FreeLibrary(libHandle);
 		return NULL;
 	}
-	dllEntry( systemcalls );
+	dllEntry(systemcalls);
 
-	if ( libHandle ) Q_strncpyz ( fqpath , filename , MAX_QPATH ) ;		// added 7/20/02 by T.Ray
+	if (libHandle) Q_strncpyz(fqpath, filename, MAX_QPATH);		// added 7/20/02 by T.Ray
 	return libHandle;
 }
 
@@ -383,9 +414,9 @@ Sys_FrameTime
 @pjb: replaces g_wv.sysMsgTime
 */
 int g_frameTime = 0;
-int Sys_FrameTime( void )
+int Sys_FrameTime(void)
 {
-    return g_frameTime;
+	return g_frameTime;
 }
 
 /*
@@ -394,68 +425,75 @@ Sys_GetEvent
 
 ================
 */
-sysEvent_t Sys_GetEvent( void ) {
-    MSG			msg;
+sysEvent_t Sys_GetEvent(void)
+{
+	MSG			msg;
 	sysEvent_t	ev;
-	char		*s;
+	char* s;
 	msg_t		netmsg;
 	netadr_t	adr;
 
 	// return if we have data
-	if ( eventHead > eventTail ) {
+	if (eventHead > eventTail)
+	{
 		eventTail++;
-		return eventQue[ ( eventTail - 1 ) & MASK_QUED_EVENTS ];
+		return eventQue[(eventTail - 1) & MASK_QUED_EVENTS];
 	}
 
 	// pump the message loop
-	while (PeekMessage (&msg, NULL, 0, 0, PM_NOREMOVE)) {
-		if ( !GetMessage (&msg, NULL, 0, 0) ) {
+	while (PeekMessage(&msg, NULL, 0, 0, PM_NOREMOVE))
+	{
+		if (!GetMessage(&msg, NULL, 0, 0))
+		{
 			Com_Quit_f();
 		}
 
 		// save the msg time, because wndprocs don't have access to the timestamp
 		g_frameTime = msg.time;
 
-		TranslateMessage (&msg);
-      	DispatchMessage (&msg);
+		TranslateMessage(&msg);
+		DispatchMessage(&msg);
 	}
 
 	// check for console commands
 	s = Sys_ConsoleInput();
-	if ( s ) {
-		char	*b;
+	if (s)
+	{
+		char* b;
 		int		len;
 
-		len = (int) strlen( s ) + 1;
-		b = Z_Malloc( len );
-		Q_strncpyz( b, s, len-1 );
-		Sys_QueEvent( 0, SE_CONSOLE, 0, 0, len, b );
+		len = (int)strlen(s) + 1;
+		b = Z_Malloc(len);
+		Q_strncpyz(b, s, len - 1);
+		Sys_QueEvent(0, SE_CONSOLE, 0, 0, len, b);
 	}
 
 	// check for network packets
-	MSG_Init( &netmsg, sys_packetReceived, sizeof( sys_packetReceived ) );
-	if ( Sys_GetPacket ( &adr, &netmsg ) ) {
-		netadr_t		*buf;
+	MSG_Init(&netmsg, sys_packetReceived, sizeof(sys_packetReceived));
+	if (Sys_GetPacket(&adr, &netmsg))
+	{
+		netadr_t* buf;
 		int				len;
 
 		// copy out to a seperate buffer for qeueing
 		// the readcount stepahead is for SOCKS support
-		len = sizeof( netadr_t ) + netmsg.cursize - netmsg.readcount;
-		buf = Z_Malloc( len );
+		len = sizeof(netadr_t) + netmsg.cursize - netmsg.readcount;
+		buf = Z_Malloc(len);
 		*buf = adr;
-		memcpy( buf+1, &netmsg.data[netmsg.readcount], netmsg.cursize - netmsg.readcount );
-		Sys_QueEvent( 0, SE_PACKET, 0, 0, len, buf );
+		memcpy(buf + 1, &netmsg.data[netmsg.readcount], netmsg.cursize - netmsg.readcount);
+		Sys_QueEvent(0, SE_PACKET, 0, 0, len, buf);
 	}
 
 	// return if we have data
-	if ( eventHead > eventTail ) {
+	if (eventHead > eventTail)
+	{
 		eventTail++;
-		return eventQue[ ( eventTail - 1 ) & MASK_QUED_EVENTS ];
+		return eventQue[(eventTail - 1) & MASK_QUED_EVENTS];
 	}
 
 	// create an empty event to return
 
-	memset( &ev, 0, sizeof( ev ) );
+	memset(&ev, 0, sizeof(ev));
 	ev.evTime = timeGetTime();
 
 	return ev;
@@ -474,62 +512,63 @@ are initialized
 #define OSR2_BUILD_NUMBER 1111
 #define WIN98_BUILD_NUMBER 1998
 
-void Sys_Init( void ) {
+void Sys_Init(void)
+{
 
 	// make sure the timer is high precision, otherwise
 	// NT gets 18ms resolution
-	timeBeginPeriod( 1 );
+	timeBeginPeriod(1);
 
-	Cmd_AddCommand ("in_restart", Sys_In_Restart_f);
-	Cmd_AddCommand ("net_restart", Sys_Net_Restart_f);
+	Cmd_AddCommand("in_restart", Sys_In_Restart_f);
+	Cmd_AddCommand("net_restart", Sys_Net_Restart_f);
 
-	g_wv.osversion.dwOSVersionInfoSize = sizeof( g_wv.osversion );
+	g_wv.osversion.dwOSVersionInfoSize = sizeof(g_wv.osversion);
 
-#pragma warning( disable : 4996 )
-	if (!GetVersionEx (&g_wv.osversion))
-		Sys_Error ("Couldn't get OS info");
-#pragma warning( default : 4996 )
+	#pragma warning( disable : 4996 )
+	if (!GetVersionEx(&g_wv.osversion))
+		Sys_Error("Couldn't get OS info");
+	#pragma warning( default : 4996 )
 
 	if (g_wv.osversion.dwMajorVersion < 4)
-		Sys_Error ("Quake3 requires Windows version 4 or greater");
+		Sys_Error("Quake3 requires Windows version 4 or greater");
 	if (g_wv.osversion.dwPlatformId == VER_PLATFORM_WIN32s)
-		Sys_Error ("Quake3 doesn't run on Win32s");
+		Sys_Error("Quake3 doesn't run on Win32s");
 
-	if ( g_wv.osversion.dwPlatformId == VER_PLATFORM_WIN32_NT )
+	if (g_wv.osversion.dwPlatformId == VER_PLATFORM_WIN32_NT)
 	{
-		Cvar_Set( "arch", "winnt" );
+		Cvar_Set("arch", "winnt");
 	}
-	else if ( g_wv.osversion.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS )
+	else if (g_wv.osversion.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS)
 	{
-		if ( LOWORD( g_wv.osversion.dwBuildNumber ) >= WIN98_BUILD_NUMBER )
+		if (LOWORD(g_wv.osversion.dwBuildNumber) >= WIN98_BUILD_NUMBER)
 		{
-			Cvar_Set( "arch", "win98" );
+			Cvar_Set("arch", "win98");
 		}
-		else if ( LOWORD( g_wv.osversion.dwBuildNumber ) >= OSR2_BUILD_NUMBER )
+		else if (LOWORD(g_wv.osversion.dwBuildNumber) >= OSR2_BUILD_NUMBER)
 		{
-			Cvar_Set( "arch", "win95 osr2.x" );
+			Cvar_Set("arch", "win95 osr2.x");
 		}
 		else
 		{
-			Cvar_Set( "arch", "win95" );
+			Cvar_Set("arch", "win95");
 		}
 	}
 	else
 	{
-		Cvar_Set( "arch", "unknown Windows variant" );
+		Cvar_Set("arch", "unknown Windows variant");
 	}
 
 	// save out a couple things in rom cvars for the renderer to access
-    /* 
-        @pjb: ugghh
+	/*
+		@pjb: ugghh
 
 	Cvar_Get( "win_hinstance", va("%i", (int)g_wv.hInstance), CVAR_ROM );
 	Cvar_Get( "win_wndproc", va("%i", (int)MainWndProc), CVAR_ROM );
-    */
+	*/
 
-    Sys_DetectCPU();
+	Sys_DetectCPU();
 
-	Cvar_Set( "username", Sys_GetCurrentUser() );
+	Cvar_Set("username", Sys_GetCurrentUser());
 
 	IN_Init();		// FIXME: not in dedicated?
 }
@@ -545,58 +584,53 @@ WinMain
 
 ==================
 */
-int WINAPI WinMain (HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow) {
-	char		cwd[MAX_OSPATH];
-	int			startTime, endTime;
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)
+{
+	char	cwd[MAX_OSPATH];
+	int startTime, endTime;
 
-    // should never get a previous instance in Win32
-    if ( hPrevInstance ) {
-        return 0;
+	// should never get a previous instance in Win32
+	if (hPrevInstance)
+	{
+		return 0;
 	}
 
-    g_wv.hPrimaryWnd = NULL;
+	g_wv.hPrimaryWnd = NULL;
 	g_wv.hInstance = hInstance;
-	Q_strncpyz( sys_cmdline, lpCmdLine, sizeof( sys_cmdline ) );
+	Q_strncpyz(sys_cmdline, lpCmdLine, sizeof(sys_cmdline));
 
 	// done before Com/Sys_Init since we need this for error output
 	Sys_CreateConsole();
 
 	// no abort/retry/fail errors
-	SetErrorMode( SEM_FAILCRITICALERRORS );
+	SetErrorMode(SEM_FAILCRITICALERRORS);
 
 	// get the initial time base
 	Sys_Milliseconds();
-#if 0
-	// if we find the CD, add a +set cddir xxx command line
-	Sys_ScanForCD();
-#endif
 
 	Sys_InitStreamThread();
 
-	Com_Init( sys_cmdline );
+	Com_Init(sys_cmdline);
 	NET_Init();
 
-	_getcwd (cwd, sizeof(cwd));
+	_getcwd(cwd, sizeof(cwd));
 	Com_Printf("Working directory: %s\n", cwd);
 
 	// hide the early console since we've reached the point where we
 	// have a working graphics subsystems
-	if ( !com_dedicated->integer && !com_viewlog->integer ) {
-		Sys_ShowConsole( 0, qfalse );
+	if (!com_dedicated->integer && !com_viewlog->integer)
+	{
+		Sys_ShowConsole(0, qfalse);
 	}
 
-    // main game loop
-	while( 1 ) {
+	// main game loop
+	while (1)
+	{
 		// if not running as a game client, sleep a bit
-		if ( g_wv.isMinimized || ( com_dedicated && com_dedicated->integer ) ) {
-			Sleep( 5 );
+		if (g_wv.isMinimized || (com_dedicated && com_dedicated->integer))
+		{
+			Sleep(5);
 		}
-
-		// set low precision every frame, because some system calls
-		// reset it arbitrarily
-//		_controlfp( _PC_24, _MCW_PC );
-//    _controlfp( -1, _MCW_EM  ); // no exceptions, even if some crappy
-                                // syscall turns them back on!
 
 		startTime = Sys_Milliseconds();
 

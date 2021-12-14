@@ -708,20 +708,24 @@ Q_strncpyz
 Safe strncpy that ensures a trailing zero
 =============
 */
-void Q_strncpyz( char *dest, const char *src, int destsize ) {
-  // bk001129 - also NULL dest
-  if ( !dest ) {
-    Com_Error( ERR_FATAL, "Q_strncpyz: NULL dest" );
-  }
-	if ( !src ) {
-		Com_Error( ERR_FATAL, "Q_strncpyz: NULL src" );
+void Q_strncpyz(char* dest, const char* src, int destsize)
+{
+	// bk001129 - also NULL dest
+	if (!dest)
+	{
+		Com_Error(ERR_FATAL, "Q_strncpyz: NULL dest");
 	}
-	if ( destsize < 1 ) {
-		Com_Error(ERR_FATAL,"Q_strncpyz: destsize < 1" ); 
+	if (!src)
+	{
+		Com_Error(ERR_FATAL, "Q_strncpyz: NULL src");
+	}
+	if (destsize < 1)
+	{
+		Com_Error(ERR_FATAL, "Q_strncpyz: destsize < 1");
 	}
 
-	strncpy( dest, src, destsize-1 );
-  dest[destsize-1] = 0;
+	strncpy(dest, src, destsize - 1);
+	dest[destsize - 1] = 0;
 }
                  
 int Q_stricmpn (const char *s1, const char *s2, int n) {
