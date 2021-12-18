@@ -3208,16 +3208,20 @@ const char *FS_ReferencedPakNames( void ) {
 FS_ClearPakReferences
 =====================
 */
-void FS_ClearPakReferences( int flags ) {
-	searchpath_t *search;
+void FS_ClearPakReferences(int flags)
+{
+	searchpath_t* search;
 
-	if ( !flags ) {
+	if (!flags)
+	{
 		flags = -1;
 	}
-	for ( search = fs_searchpaths; search; search = search->next ) {
-		// is the element a pak file and has it been referenced?
-		if ( search->pack ) {
-			search->pack->referenced &= ~flags;
+	for (search = fs_searchpaths; search; search = search->next)
+	{
+		// 要素はpakファイルであり、参照されていますか？
+		if (search->pack)
+		{
+			search->pack->referenced &= ~flags;//flagsが０以下なら、referencedは１で埋め尽くされる？
 		}
 	}
 }

@@ -657,11 +657,12 @@ CL_ShutdownAll
 */
 void CL_ShutdownAll(void)
 {
-
 	// clear sounds
 	S_DisableSounds();
+
 	// shutdown CGame
 	CL_ShutdownCGame();
+
 	// shutdown UI
 	CL_ShutdownUI();
 
@@ -2182,17 +2183,19 @@ CL_CheckUserinfo
 */
 void CL_CheckUserinfo(void)
 {
-	// don't add reliable commands when not yet connected
+	// まだ接続されていないときに信頼できるコマンドを追加しないでください
 	if (cls.state < CA_CHALLENGING)
 	{
 		return;
 	}
-	// don't overflow the reliable command buffer when paused
+
+	// 一時停止時に信頼できるコマンドバッファをオーバーフローさせないでください
 	if (cl_paused->integer)
 	{
 		return;
 	}
-	// send a reliable userinfo update if needed
+
+	// 必要に応じて、信頼できるuserinfoアップデートを送信します
 	if (cvar_modifiedFlags & CVAR_USERINFO)
 	{
 		cvar_modifiedFlags &= ~CVAR_USERINFO;
@@ -2266,8 +2269,8 @@ void CL_Frame(int msec)
 	// 今すぐ意図を送る
 	CL_SendCmd();
 
-	// 必要に応じて接続要求を再送信します
-	CL_CheckForResend();
+	//// 必要に応じて接続要求を再送信します
+	//CL_CheckForResend();
 
 	// レンダリングするserverTimeを決定します
 	CL_SetCGameTime();

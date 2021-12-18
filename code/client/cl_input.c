@@ -19,12 +19,12 @@ along with Foobar; if not, write to the Free Software
 Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
-// cl.input.c  -- builds an intended movement command to send to the server
+// cl.input.c-サーバーに送信する目的の移動コマンドを作成します
 
 #include "client.h"
 
 unsigned	frame_msec;
-int			old_com_frameTime;
+int			old_com_frameTime;//comはコマンド？Common？いや、コマンドならcmdと書くはず。共通を意味するCommonっぽい
 
 /*
 ===============================================================================
@@ -485,7 +485,7 @@ cvar_t* cl_anglespeedkey;
 ================
 CL_AdjustAngles
 
-Moves the local angle positions
+ローカル角度位置を移動します
 ================
 */
 void CL_AdjustAngles(void)
@@ -684,7 +684,7 @@ void CL_GamepadEvent(int axis, int value, int time)
 */
 void CL_GamepadMove(usercmd_t* cmd)
 {
-	// @pjb: only strafing/movement on a gamepad
+	// @pjb：ゲームパッドでのストレイフ（銃撃）/移動のみ
 	cmd->rightmove = ClampChar(cmd->rightmove + cl.gamepadAxis[AXIS_SIDE]);
 	cmd->forwardmove = ClampChar(cmd->forwardmove + cl.gamepadAxis[AXIS_FORWARD]);
 	cmd->upmove = ClampChar(cmd->upmove + cl.gamepadAxis[AXIS_UP]);
@@ -828,26 +828,26 @@ usercmd_t CL_CreateCmd(void)
 
 	VectorCopy(cl.viewangles, oldAngles);
 
-	// keyboard angle adjustment
+	// キーボードの角度調整
 	CL_AdjustAngles();
 
 	Com_Memset(&cmd, 0, sizeof(cmd));
 
 	CL_CmdButtons(&cmd);
 
-	// get basic movement from keyboard
+	// キーボードから基本的な動きを取得します
 	CL_KeyMove(&cmd);
 
-	// get basic movement from mouse
+	// マウスから基本的な動きを取得します
 	CL_MouseMove(&cmd);
 
-	// get basic movement from joystick
+	// ジョイスティックから基本的な動きを取得します
 	CL_JoystickMove(&cmd);
 
-	// @pjb: get basic movement from gamepad
+	// @pjb：ゲームパッドから基本的な動きを取得します
 	CL_GamepadMove(&cmd);
 
-	// check to make sure the angles haven't wrapped
+	// 角度がラップ（wrapped）されていないことを確認してください
 	if (cl.viewangles[PITCH] - oldAngles[PITCH] > 90)
 	{
 		cl.viewangles[PITCH] = oldAngles[PITCH] + 90;
@@ -857,10 +857,10 @@ usercmd_t CL_CreateCmd(void)
 		cl.viewangles[PITCH] = oldAngles[PITCH] - 90;
 	}
 
-	// store out the final values
+	// 最終値を保存します
 	CL_FinishMove(&cmd);
 
-	// draw debug graphs of turning for mouse testing
+	// マウステスト用の旋削のデバッググラフを描画します
 	if (cl_debugMove->integer)
 	{
 		if (cl_debugMove->integer == 1)
@@ -881,15 +881,15 @@ usercmd_t CL_CreateCmd(void)
 =================
 CL_CreateNewCommands
 
-Create a new usercmd_t structure for this frame
+このフレームの新しいusercmd_t構造を作成します
 =================
 */
 void CL_CreateNewCommands(void)
 {
 	usercmd_t* cmd;
-	int			cmdNum;
+	int cmdNum;
 
-	// no need to create usercmds until we have a gamestate
+	// ゲーム状態になるまでusercmdsを作成する必要はありません
 	if (cls.state < CA_PRIMED)
 	{
 		return;
@@ -897,8 +897,7 @@ void CL_CreateNewCommands(void)
 
 	frame_msec = com_frameTime - old_com_frameTime;
 
-	// if running less than 5fps, truncate the extra time to prevent
-	// unexpected moves after a hitch
+	//5fps未満で実行している場合は、ヒッチ後の予期しない動きを防ぐために、余分な時間を切り捨てます。
 	if (frame_msec > 200)
 	{
 		frame_msec = 200;
@@ -906,10 +905,10 @@ void CL_CreateNewCommands(void)
 	old_com_frameTime = com_frameTime;
 
 
-	// generate a command for this frame
+	// このフレームのコマンドを生成します
 	cl.cmdNumber++;
 	cmdNum = cl.cmdNumber & CMD_MASK;
-	cl.cmds[cmdNum] = CL_CreateCmd();
+	cl.cmds[cmdNum] = CL_CreateCmd();//マウス、キーボード、ジョイパッドなどの入力処理
 	cmd = &cl.cmds[cmdNum];
 }
 
@@ -988,19 +987,18 @@ qboolean CL_ReadyToSendPacket(void)
 ===================
 CL_WritePacket
 
-Create and send the command packet to the server
-Including both the reliable commands and the usercmds
+信頼できるコマンドとusercmdsの両方を含むコマンドパケットを作成してサーバーに送信します
 
-During normal gameplay, a client packet will contain something like:
+通常のゲームプレイ中、クライアントパケットには次のようなものが含まれます。
 
-4	sequence number
-2	qport
-4	serverid
-4	acknowledged sequence number
-4	clc.serverCommandSequence
-<optional reliable commands>
-1	clc_move or clc_moveNoDelta
-1	command count
+4シーケンス番号
+2 qport
+4サーバーID
+4確認済みシーケンス番号
+4 clc.serverCommandSequence
+<オプションの信頼できるコマンド>
+1clc_moveまたはclc_moveNoDelta
+1コマンドカウント
 <count * usercmds>
 
 ===================
@@ -1016,7 +1014,7 @@ void CL_WritePacket(void)
 	int			oldPacketNum;
 	int			count, key;
 
-	// don't send anything if playing back a demo
+	// デモを再生する場合は何も送信しないでください
 	if (clc.demoplaying || cls.state == CA_CINEMATIC)
 	{
 		return;
@@ -1028,19 +1026,20 @@ void CL_WritePacket(void)
 	MSG_Init(&buf, data, sizeof(data));
 
 	MSG_Bitstream(&buf);
-	// write the current serverId so the server
-	// can tell if this is from the current gameState
+
+	// 現在のserverIdを書き込んで、サーバーがこれが現在の
+	// gameStateからのものであるかどうかを判断できるようにします
 	MSG_WriteLong(&buf, cl.serverId);
 
-	// write the last message we received, which can
-	// be used for delta compression, and is also used
-	// to tell if we dropped a gamestate
+	// 最後に受信したメッセージを書き込みます。これは、
+	// デルタ圧縮に使用でき、ゲーム状態を削除したかどうかを
+	// 通知するためにも使用されます。
 	MSG_WriteLong(&buf, clc.serverMessageSequence);
 
-	// write the last reliable message we received
+	// 私たちが受け取った最後の信頼できるメッセージを書く
 	MSG_WriteLong(&buf, clc.serverCommandSequence);
 
-	// write any unacknowledged clientCommands
+	// 未確認のclientCommandsを書き込みます
 	for (i = clc.reliableAcknowledge + 1; i <= clc.reliableSequence; i++)
 	{
 		MSG_WriteByte(&buf, clc_clientCommand);
@@ -1048,9 +1047,9 @@ void CL_WritePacket(void)
 		MSG_WriteString(&buf, clc.reliableCommands[i & (MAX_RELIABLE_COMMANDS - 1)]);
 	}
 
-	// we want to send all the usercmds that were generated in the last
-	// few packet, so even if a couple packets are dropped in a row,
-	// all the cmds will make it to the server
+	// 最後の数パケットで生成されたすべてのusercmdを送信したいので、
+	// 2つのパケットが連続してドロップされた場合でも、
+	// すべてのcmdがサーバーに送信されます。
 	if (cl_packetdup->integer < 0)
 	{
 		Cvar_Set("cl_packetdup", "0");
@@ -1059,13 +1058,16 @@ void CL_WritePacket(void)
 	{
 		Cvar_Set("cl_packetdup", "5");
 	}
+
 	oldPacketNum = (clc.netchan.outgoingSequence - 1 - cl_packetdup->integer) & PACKET_MASK;
 	count = cl.cmdNumber - cl.outPackets[oldPacketNum].p_cmdNumber;
+
 	if (count > MAX_PACKET_USERCMDS)
 	{
 		count = MAX_PACKET_USERCMDS;
 		Com_Printf("MAX_PACKET_USERCMDS\n");
 	}
+
 	if (count >= 1)
 	{
 		if (cl_showSend->integer)
@@ -1073,7 +1075,7 @@ void CL_WritePacket(void)
 			Com_Printf("(%i)", count);
 		}
 
-		// begin a client move command
+		// クライアント移動コマンドを開始します
 		if (cl_nodelta->integer || !cl.snap.valid || clc.demowaiting
 			|| clc.serverMessageSequence != cl.snap.messageNum)
 		{
@@ -1084,17 +1086,19 @@ void CL_WritePacket(void)
 			MSG_WriteByte(&buf, clc_move);
 		}
 
-		// write the command count
+		// コマンドカウントを書き込む
 		MSG_WriteByte(&buf, count);
 
-		// use the checksum feed in the key
+		// キーのチェックサムフィードを使用する
 		key = clc.checksumFeed;
-		// also use the message acknowledge
+
+		// メッセージ確認も使用します
 		key ^= clc.serverMessageSequence;
-		// also use the last acknowledged server command in the key
+
+		// キーで最後に確認されたサーバーコマンドも使用します
 		key ^= Com_HashKey(clc.serverCommands[clc.serverCommandSequence & (MAX_RELIABLE_COMMANDS - 1)], 32);
 
-		// write all the commands, including the predicted command
+		// 予測されたコマンドを含むすべてのコマンドを記述します
 		for (i = 0; i < count; i++)
 		{
 			j = (cl.cmdNumber - count + i + 1) & CMD_MASK;
@@ -1105,7 +1109,7 @@ void CL_WritePacket(void)
 	}
 
 	//
-	// deliver the message
+	// メッセージを配信する
 	//
 	packetNum = clc.netchan.outgoingSequence & PACKET_MASK;
 	cl.outPackets[packetNum].p_realtime = cls.realtime;
@@ -1120,11 +1124,12 @@ void CL_WritePacket(void)
 
 	CL_Netchan_Transmit(&clc.netchan, &buf);
 
-	// clients never really should have messages large enough
-	// to fragment, but in case they do, fire them all off
-	// at once
-	// TTimo: this causes a packet burst, which is bad karma for winsock
-	// added a WARNING message, we'll see if there are legit situations where this happens
+	// クライアントは、断片化するのに十分な大きさのメッセージを実際に持つべきではありませんが、
+	// 断片化する場合は、一度にすべてを起動します。
+	// 
+	// TTimo：これによりパケットバーストが発生します。
+	// これはwinsockにとって悪いカルマであり、警告メッセージが表示されます。
+	// これが発生する正当な状況があるかどうかを確認します。
 	while (clc.netchan.unsentFragments)
 	{
 		Com_DPrintf("WARNING: #462 unsent fragments (not supposed to happen!)\n");
@@ -1136,27 +1141,27 @@ void CL_WritePacket(void)
 =================
 CL_SendCmd
 
-Called every frame to builds and sends a command packet to the server.
+すべてのフレームを呼び出して、コマンドパケットを作成し、サーバーに送信します。
 =================
 */
 void CL_SendCmd(void)
 {
-	// don't send any message if not connected
+	// 接続されていない場合はメッセージを送信しない
 	if (cls.state < CA_CONNECTED)
 	{
 		return;
 	}
 
-	// don't send commands if paused
+	// 一時停止した場合はコマンドを送信しない
 	if (com_sv_running->integer && sv_paused->integer && cl_paused->integer)
 	{
 		return;
 	}
 
-	// we create commands even if a demo is playing,
-	CL_CreateNewCommands();
+	// デモが再生されている場合でもコマンドを作成します。
+	CL_CreateNewCommands();//ゲームのプレイヤーの操作
 
-	// don't send a packet if the last packet was sent too recently
+	// 最後のパケットが最近送信された場合は、パケットを送信しないでください
 	if (!CL_ReadyToSendPacket())
 	{
 		if (cl_showSend->integer)
