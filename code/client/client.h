@@ -372,7 +372,7 @@ void CL_AddReliableCommand(const char* cmd);
 void CL_StartHunkUsers(void);
 
 void CL_Disconnect_f(void);
-void CL_GetChallengePacket(void);
+//void CL_GetChallengePacket(void);
 void CL_Vid_Restart_f(void);
 void CL_Snd_Restart_f(void);
 void CL_StartDemoLoop(void);
@@ -411,12 +411,12 @@ extern 	kbutton_t 	in_speed;//使われてる
 void CL_InitInput(void);
 void CL_SendCmd(void);
 void CL_ClearState(void);
-void CL_ReadPackets(void);
+//void CL_ReadPackets(void);
 
 void CL_WritePacket(void);
 void IN_CenterView(void);
 
-void CL_VerifyCode(void);
+//void CL_VerifyCode(void);
 
 float CL_KeyState(kbutton_t* key);
 char* Key_KeynumToString(int keynum);
@@ -434,7 +434,7 @@ void CL_ParseServerMessage(msg_t* msg);
 void	CL_ServerInfoPacket(netadr_t from, msg_t* msg);
 void	CL_LocalServers_f(void);
 void	CL_GlobalServers_f(void);
-void	CL_FavoriteServers_f(void);
+//void	CL_FavoriteServers_f(void);
 void	CL_Ping_f(void);
 qboolean CL_UpdateVisiblePings_f(int source);
 
@@ -442,7 +442,7 @@ qboolean CL_UpdateVisiblePings_f(int source);
 //
 // console
 //
-void Con_DrawCharacter(int cx, int line, int num);
+//void Con_DrawCharacter(int cx, int line, int num);
 
 void Con_CheckResize(void);
 void Con_Init(void);
@@ -507,7 +507,7 @@ qboolean CL_GameCommand(void);
 void CL_CGameRendering(stereoFrame_t stereo);
 void CL_SetCGameTime(void);
 void CL_FirstSnapshot(void);
-void CL_ShaderStateChanged(void);
+//void CL_ShaderStateChanged(void);
 
 //
 // cl_ui.c
