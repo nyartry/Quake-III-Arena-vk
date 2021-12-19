@@ -1676,10 +1676,9 @@ void Com_InitHunkMemory(void)
 	size_t nMinAlloc;
 	char* pMsg = NULL;
 
-	// make sure the file system has allocated and "not" freed any temp blocks
-	// this allows the config and product id files ( journal files too ) to be loaded
-	// by the file system without redunant routines in the file system utilizing different 
-	// memory systems
+	// ファイルシステムが一時ブロックを割り当て、「解放」していないことを確認します。
+	// これにより、異なるメモリシステムを使用するファイルシステムで冗長ルーチンを使用せずに、
+	// 構成ファイルと製品IDファイル（ジャーナルファイルも）をファイルシステムでロードできます。
 	if (FS_LoadStack() != 0)
 	{
 		Com_Error(ERR_FATAL, "Hunk initialization failed. File system load stack not zero");
@@ -3009,13 +3008,13 @@ void Com_Frame(void)
 	timeBeforeClient = 0;
 	timeAfter = 0;
 
-	// old net chan encryption key
+	// 古いネットちゃん暗号化キー
 	key = 0x87243987;
 
-	// write config file if anything changed
+	// 何か変更があれば設定ファイルを書く
 	Com_WriteConfiguration();
 
-	// if "viewlog" has been modified, show or hide the log console
+	// 「viewlog」が変更されている場合は、ログコンソールを表示または非表示にします
 	if (com_viewlog->modified)
 	{
 		if (!com_dedicated->value)
@@ -3026,7 +3025,7 @@ void Com_Frame(void)
 	}
 
 	//
-	// main event loop
+	// メインイベントループ
 	//
 	{
 		if (com_speeds->integer)
@@ -3034,7 +3033,7 @@ void Com_Frame(void)
 			timeBeforeFirstEvents = Sys_Milliseconds();
 		}
 
-		// we may want to spin here if things are going too fast
+		// 物事が速すぎる場合は、ここでスピンしたいかもしれません
 		if (!com_dedicated->integer && com_maxfps->integer > 0 && !com_timedemo->integer)
 		{
 			minMsec = 1000 / com_maxfps->integer;
@@ -3049,7 +3048,7 @@ void Com_Frame(void)
 			com_frameTime = Com_EventLoop();
 			if (lastTime > com_frameTime)
 			{
-				lastTime = com_frameTime;		// possible on first frame
+				lastTime = com_frameTime;		// 最初のフレームで可能
 			}
 			mid_Msec = com_frameTime - lastTime;
 		} 	
@@ -3065,7 +3064,7 @@ void Com_Frame(void)
 	}
 	
 	//
-	// server side
+	// サーバ側
 	//
 	{
 		if (com_speeds->integer)
@@ -3075,10 +3074,8 @@ void Com_Frame(void)
 
 		SV_Frame(mid_Msec);
 
-		// if "dedicated" has been modified, start up
-		// or shut down the client system.
-		// Do this after the server may have started,
-		// but before the client tries to auto-connect
+		// 「専用」が変更されている場合は、クライアントシステムを起動またはシャットダウンします。 
+		// サーバーが起動した後、クライアントが自動接続を試みる前にこれを実行します
 		if (com_dedicated->modified)
 		{
 			#ifndef WIN8
@@ -3160,7 +3157,6 @@ void Com_Frame(void)
 	//
 	if (com_showtrace->integer)
 	{
-
 		extern	int c_traces, c_brush_traces, c_patch_traces;
 		extern	int	c_pointcontents;
 
@@ -3450,7 +3446,7 @@ void Com_Memset(void* dest, const int val, const size_t count)
 qboolean Com_Memcmp(const void* src0, const void* src1, const unsigned int count)
 {
 	unsigned int i;
-	// MMX version anyone?
+	// MMXバージョンは誰ですか？
 
 	if (count >= 16)
 	{
@@ -3480,9 +3476,8 @@ qboolean Com_Memcmp(const void* src0, const void* src1, const unsigned int count
 
 void Com_Prefetch(const void* s, const unsigned int bytes, e_prefetch type)
 {
-	// write buffer prefetching is performed only if
-	// the processor benefits from it. Read and read/write
-	// prefetching is always performed.
+	// 書き込みバッファのプリフェッチは、プロセッサがその恩恵を受けている場合にのみ実行されます。 
+	// 読み取りおよび読み取り/書き込みプリフェッチは常に実行されます。
 
 	switch (type)
 	{
@@ -3494,12 +3489,12 @@ void Com_Prefetch(const void* s, const unsigned int bytes, e_prefetch type)
 			{
 				mov		ebx, s
 				mov		ecx, bytes
-				cmp		ecx, 4096				// clamp to 4kB
+				cmp		ecx, 4096				// 4kBにクランプ(丸める)
 				jle		skipClamp
 				mov		ecx, 4096
 				skipClamp:
 				add		ecx, 0x1f
-					shr		ecx, 5					// number of cache lines
+					shr		ecx, 5					// キャッシュラインの数
 					jz		skip
 					jmp		loopie
 

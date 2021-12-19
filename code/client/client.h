@@ -309,13 +309,13 @@ typedef struct
 	qhandle_t	consoleShader;
 } clientStatic_t;
 
-extern	clientStatic_t		cls;
+extern clientStatic_t cls;
 
 //=============================================================================
 
-extern	vm_t* cgvm;	// interface to cgame dll or vm
-extern	vm_t* uivm;	// interface to ui dll or vm
-extern	refexport_t		re;		// interface to refresh .dll
+extern vm_t* cgvm; // cgamedllまたはvmへのインターフェイス
+extern vm_t* uivm; // uidllまたはvmへのインターフェイス
+extern refexport_t re; // .dllを更新するためのインターフェイス
 
 
 //

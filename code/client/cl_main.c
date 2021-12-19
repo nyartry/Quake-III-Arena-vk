@@ -74,8 +74,8 @@ clientConnection_t	clc;
 clientStatic_t		cls;
 vm_t* cgvm;
 
-// Structure containing functions exported from refresh DLL
-refexport_t	re;
+// リフレッシュDLLからエクスポートされた関数を含む構造
+refexport_t re;
 
 ping_t	cl_pinglist[MAX_PINGREQUESTS];
 
@@ -93,7 +93,7 @@ serverStatus_t cl_serverStatusList[MAX_SERVERSTATUSREQUESTS];
 int serverStatusCount;
 
 #if defined __USEA3D && defined __A3D_GEOM
-void hA3Dg_ExportRenderGeom(refexport_t* incoming_re);
+//void hA3Dg_ExportRenderGeom(refexport_t* incoming_re);
 #endif
 
 extern void SV_BotFrame(int time);
@@ -259,12 +259,13 @@ CL_Record_f
 
 record <demoname>
 
-Begins recording a demo from the current position
+現在の位置からデモの記録を開始します
 ====================
 */
-static char		demoName[MAX_QPATH];	// compiler bug workaround
+static char		demoName[MAX_QPATH];	// コンパイラのバグ回避策
 void CL_Record_f(void)
 {
+	//TODO:analyze:stacksize[16384]を超えているとの警告が出ている。以下のローカル変数をあわせて(16900)とのこと。demoNameでその問題を回避している？
 	char		name[MAX_OSPATH];
 	byte		bufData[MAX_MSGLEN];
 	msg_t	buf;
@@ -1074,7 +1075,7 @@ void CL_Setenv_f(void)
 			strcat(buffer, " ");
 		}
 
-		// @pjb: standards compliance
+		// @pjb: 標準への準拠
 		_putenv(buffer);
 	}
 	else if (argc == 2)
@@ -2266,11 +2267,11 @@ void CL_Frame(int msec)
 	// 接続をドロップします
 	CL_CheckTimeout();
 
-	// 今すぐ意図を送る
+	// 今すぐ意図を送る（プレイヤーの操作などの処理がある。マウス移動など）
 	CL_SendCmd();
 
-	//// 必要に応じて接続要求を再送信します
-	//CL_CheckForResend();
+	// 必要に応じて接続要求を再送信します
+	CL_CheckForResend();
 
 	// レンダリングするserverTimeを決定します
 	CL_SetCGameTime();
@@ -2424,9 +2425,7 @@ CL_InitRef
 */
 void CL_InitRef(void)
 {
-
-	refimport_t	ri;
-	refexport_t* ret;
+	refimport_t	ri = { 0 };
 
 	Com_Printf("----- Initializing Renderer ----\n");
 
@@ -2464,7 +2463,7 @@ void CL_InitRef(void)
 	ri.CIN_PlayCinematic = CIN_PlayCinematic;
 	ri.CIN_RunCinematic = CIN_RunCinematic;
 
-	ret = GetRefAPI(REF_API_VERSION, &ri);
+	refexport_t* ret = GetRefAPI(REF_API_VERSION, &ri);
 
 	#if defined __USEA3D && defined __A3D_GEOM
 	hA3Dg_ExportRenderGeom(ret);
@@ -2474,12 +2473,12 @@ void CL_InitRef(void)
 
 	if (!ret)
 	{
-		Com_Error(ERR_FATAL, "Couldn't initialize refresh");
+		Com_Error(ERR_FATAL, "Couldn't initialize refresh");//更新を初期化できませんでした
 	}
 
 	re = *ret;
 
-	// unpause so the cgame definately gets a snapshot and renders a frame
+	// 一時停止を解除して、ゲームが確実にスナップショットを取得し、フレームをレンダリングするようにします
 	Cvar_Set("cl_paused", "0");
 }
 
@@ -3346,36 +3345,36 @@ ping_t* CL_GetFreePing(void)
 	pingptr = cl_pinglist;
 	for (i = 0; i < MAX_PINGREQUESTS; i++, pingptr++)
 	{
-		// find free ping slot
+		// フリーのpingスロットを見つける
 		if (pingptr->adr.port)
 		{
 			if (!pingptr->time)
 			{
 				if (cls.realtime - pingptr->start < 500)
 				{
-					// still waiting for response
+					// まだ応答を待っています
 					continue;
 				}
 			}
 			else if (pingptr->time < 500)
 			{
-				// results have not been queried
+				// 結果は照会されていません
 				continue;
 			}
 		}
 
-		// clear it
+		// クリアする
 		pingptr->adr.port = 0;
 		return (pingptr);
 	}
 
-	// use oldest entry
+	// 最も古いエントリを使用する
 	pingptr = cl_pinglist;
 	best = cl_pinglist;
 	oldest = INT_MIN;
 	for (i = 0; i < MAX_PINGREQUESTS; i++, pingptr++)
 	{
-		// scan for oldest
+		// 最も古いものをスキャンする
 		time = cls.realtime - pingptr->start;
 		if (time > oldest)
 		{
@@ -3510,20 +3509,19 @@ qboolean CL_UpdateVisiblePings_f(int source)
 						slots++;
 					}
 				}
-				// if the server has a ping higher than cl_maxPing or
-				// the ping packet got lost
+				// サーバーのpingがcl_maxPingよりも高い場合、またはpingパケットが失われた場合
 				else if (server[i].ping == 0)
 				{
-					// if we are updating global servers
+					// グローバルサーバーを更新する場合
 					if (source == AS_GLOBAL)
 					{
 						//
 						if (cls.numGlobalServerAddresses > 0)
 						{
-							// overwrite this server with one from the additional global servers
+							// このサーバーを追加のグローバルサーバーのサーバーで上書きします
 							cls.numGlobalServerAddresses--;
 							CL_InitServerInfo(&server[i], &cls.globalServerAddresses[cls.numGlobalServerAddresses]);
-							// NOTE: the server[i].visible flag stays untouched
+							// NOTE: server [i] .visibleフラグは変更されません
 						}
 					}
 				}

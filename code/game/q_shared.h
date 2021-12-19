@@ -368,7 +368,7 @@ typedef int		clipHandle_t;
 #define	MAX_INFO_KEY		  1024
 #define	MAX_INFO_VALUE		1024
 
-#define	BIG_INFO_STRING		8192  // used for system info key only
+#define	BIG_INFO_STRING		8192  // システム情報キーにのみ使用
 #define	BIG_INFO_KEY		  8192
 #define	BIG_INFO_VALUE		8192
 
@@ -932,7 +932,7 @@ void	QDECL Com_Printf( const char *msg, ... );
 /*
 ==========================================================
 
-CVARS (console variables)
+CVARS (コンソール変数)
 
 Many variables can be used for cheating purposes, so when
 cheats is zero, force all unspecified variables to their
@@ -959,7 +959,7 @@ default values.
 #define CVAR_CHEAT			512	// can not be changed if cheats are disabled
 #define CVAR_NORESTART		1024	// do not clear when a cvar_restart is issued
 
-// nothing outside the Cvar_*() functions should modify these fields!
+// Cvar _ *（）関数の外部では、これらのフィールドを変更する必要はありません。
 typedef struct cvar_s {
 	char		*name;
 	char		*string;

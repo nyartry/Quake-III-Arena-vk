@@ -170,7 +170,7 @@ qboolean	NET_GetLoopPacket(netsrc_t sock, netadr_t* net_from, msg_t* net_message
 void		NET_Sleep(int msec);
 
 
-#define	MAX_MSGLEN				16384		// max length of a message, which may
+#define	MAX_MSGLEN				16384		// メッセージの最大長
 // be fragmented into multiple packets
 
 #define MAX_DOWNLOAD_WINDOW			8		// max of eight download frames

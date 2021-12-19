@@ -32,7 +32,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define REF_API_PROXY       3 // does both opengl and directx side-by-side
 
 //
-// these are the functions exported by the refresh module
+// これらは、更新モジュールによってエクスポートされた関数です
 //
 typedef struct {
 	// called before the library is unloaded
@@ -105,7 +105,7 @@ typedef struct {
 } refexport_t;
 
 //
-// these are the functions imported by the refresh module
+// これらは、更新モジュールによってインポートされた関数です
 //
 typedef struct {
 	// print message on the local console
@@ -164,9 +164,8 @@ typedef struct {
 } refimport_t;
 
 
-// this is the only function actually exported at the linker level
-// If the module can't init to a valid rendering state, NULL will be
-// returned.
+// これは、リンカーレベルで実際にエクスポートされる唯一の関数です。
+// モジュールが有効なレンダリング状態に初期化できない場合、NULLが返されます。
 refexport_t*GetRefAPI( int apiVersion, refimport_t *rimp );
 
 #endif	// __TR_PUBLIC_H
