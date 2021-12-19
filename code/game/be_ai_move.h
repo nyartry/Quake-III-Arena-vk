@@ -30,7 +30,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  *
  *****************************************************************************/
 
-//movement types
+ //movement types
 #define MOVE_WALK						1
 #define MOVE_CROUCH						2
 #define MOVE_JUMP						4
@@ -101,7 +101,7 @@ typedef struct bot_moveresult_s
 } bot_moveresult_t;
 
 // bk001204: from code/botlib/be_ai_move.c
-// TTimo 04/12/2001 was moved here to avoid dup defines
+// TTimo 04/12/2001 重複定義を回避するためにここに移動されました
 typedef struct bot_avoidspot_s
 {
 	vec3_t origin;
@@ -112,7 +112,7 @@ typedef struct bot_avoidspot_s
 //resets the whole move state
 void BotResetMoveState(int movestate);
 //moves the bot to the given goal
-void BotMoveToGoal(bot_moveresult_t *result, int movestate, bot_goal_t *goal, int travelflags);
+void BotMoveToGoal(bot_moveresult_t* result, int movestate, bot_goal_t* goal, int travelflags);
 //moves the bot in the specified direction using the specified type of movement
 int BotMoveInDirection(int movestate, vec3_t dir, float speed, int type);
 //reset avoid reachability
@@ -122,15 +122,15 @@ void BotResetLastAvoidReach(int movestate);
 //returns a reachability area if the origin is in one
 int BotReachabilityArea(vec3_t origin, int client);
 //view target based on movement
-int BotMovementViewTarget(int movestate, bot_goal_t *goal, int travelflags, float lookahead, vec3_t target);
+int BotMovementViewTarget(int movestate, bot_goal_t* goal, int travelflags, float lookahead, vec3_t target);
 //predict the position of a player based on movement towards a goal
-int BotPredictVisiblePosition(vec3_t origin, int areanum, bot_goal_t *goal, int travelflags, vec3_t target);
+int BotPredictVisiblePosition(vec3_t origin, int areanum, bot_goal_t* goal, int travelflags, vec3_t target);
 //returns the handle of a newly allocated movestate
 int BotAllocMoveState(void);
 //frees the movestate with the given handle
 void BotFreeMoveState(int handle);
 //initialize movement state before performing any movement
-void BotInitMoveState(int handle, bot_initmove_t *initmove);
+void BotInitMoveState(int handle, bot_initmove_t* initmove);
 //add a spot to avoid (if type == AVOID_CLEAR all spots are removed)
 void BotAddAvoidSpot(int movestate, vec3_t origin, float radius, int type);
 //must be called every map change

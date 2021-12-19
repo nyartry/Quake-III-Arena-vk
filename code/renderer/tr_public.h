@@ -26,10 +26,10 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #define	REF_API_VERSION		9 // @pjb : bumped
 
-// @pjb: distinguish between the API you want with these constants
+// @pjb: これらの定数を使用して、必要なAPIを区別します
 #define REF_API_OPENGL      1
 #define REF_API_DIRECT3D_11 2
-#define REF_API_PROXY       3 // does both opengl and directx side-by-side
+#define REF_API_PROXY       3 // openglとdirectxの両方を並べて実行します
 
 //
 // これらは、更新モジュールによってエクスポートされた関数です

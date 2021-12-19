@@ -193,8 +193,8 @@ void	Cvar_CommandCompletion(void(*callback)(const char* s))
 ============
 Cvar_Get
 
-If the variable already exists, the value will not be set unless CVAR_ROM
-The flags will be or'ed in if the variable exists.
+変数がすでに存在する場合、CVAR_ROMでない限り、値は設定されません。
+変数が存在する場合、フラグはor'ed(論理和)されます。
 ============
 */
 cvar_t* Cvar_Get(const char* var_name, const char* var_value, int flags)
@@ -213,8 +213,8 @@ cvar_t* Cvar_Get(const char* var_name, const char* var_value, int flags)
 		var_name = "BADNAME";
 	}
 
-	#if 0		// FIXME: values with backslash happen
-	if (!Cvar_ValidateString(var_value))
+	#if 0		// FIXME: バックスラッシュ付きの値が発生します
+	if (!Cvar_ValidateString(var_value))//文字列の検証
 	{
 		Com_Printf("invalid cvar value string: %s\n", var_value);
 		var_value = "BADVALUE";
@@ -224,8 +224,8 @@ cvar_t* Cvar_Get(const char* var_name, const char* var_value, int flags)
 	var = Cvar_FindVar(var_name);
 	if (var)
 	{
-		// if the C code is now specifying a variable that the user already
-		// set a value for, take the new value as the reset value
+		// Cコードで、ユーザーがすでに値を設定している変数を指定している場合は、
+		// 新しい値をリセット値として使用します。
 		if ((var->flags & CVAR_USER_CREATED) && !(flags & CVAR_USER_CREATED)
 			&& var_value[0])
 		{
@@ -233,16 +233,15 @@ cvar_t* Cvar_Get(const char* var_name, const char* var_value, int flags)
 			Z_Free(var->resetString);
 			var->resetString = CopyString(var_value);
 
-			// ZOID--needs to be set so that cvars the game sets as 
-			// SERVERINFO get sent to clients
+			// ZOID--サーバー情報がクライアントに送信されるときにゲームセットのcvarsが送信されるように設定する必要があります
 			cvar_modifiedFlags |= flags;
 		}
 
 		var->flags |= flags;
-		// only allow one non-empty reset string without a warning
+		// 警告なしで空でないリセット文字列を1つだけ許可する
 		if (!var->resetString[0])
 		{
-			// we don't have a reset string yet
+			// リセット文字列はまだありません
 			Z_Free(var->resetString);
 			var->resetString = CopyString(var_value);
 		}
@@ -251,13 +250,13 @@ cvar_t* Cvar_Get(const char* var_name, const char* var_value, int flags)
 			Com_DPrintf("Warning: cvar \"%s\" given initial values: \"%s\" and \"%s\"\n",
 						var_name, var->resetString, var_value);
 		}
-		// if we have a latched string, take that value now
+		// ラッチされた文字列がある場合は、その値を今すぐ取得します
 		if (var->latchedString)
 		{
 			char* s;
 
 			s = var->latchedString;
-			var->latchedString = NULL;	// otherwise cvar_set2 would free it
+			var->latchedString = NULL;	// そうでなければ、cvar_set2はそれを解放します
 			Cvar_Set2(var_name, s, qtrue);
 			Z_Free(s);
 		}
