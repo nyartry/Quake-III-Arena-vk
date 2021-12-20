@@ -19,7 +19,7 @@ along with Foobar; if not, write to the Free Software
 Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
-// sv_game.c -- interface to the game dll
+// sv_game.c -- ゲームdllへのインターフェイス
 
 #include "server.h"
 
