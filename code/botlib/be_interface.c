@@ -77,11 +77,13 @@ qboolean ValidClientNumber(int num, char* str)
 {
 	if (num < 0 || num > botlibglobals.maxclients)
 	{
-		//weird: the disabled stuff results in a crash
+		//weird: 無効にされたものはクラッシュします
 		botimport.Print(PRT_ERROR, "%s: invalid client number %d, [0, %d]\n",
 						str, num, botlibglobals.maxclients);
 		return qfalse;
-	} 
+	}
+
+	//エラーチェックに引っかからなかったら、true
 	return qtrue;
 } 
 
@@ -92,7 +94,9 @@ qboolean ValidEntityNumber(int num, char* str)
 		botimport.Print(PRT_ERROR, "%s: invalid entity number %d, [0, %d]\n",
 						str, num, botlibglobals.maxentities);
 		return qfalse;
-	} 
+	}
+
+	//エラーチェックに引っかからなかったら、true
 	return qtrue;
 } 
 
@@ -103,6 +107,8 @@ qboolean BotLibSetup(char* str)
 		botimport.Print(PRT_ERROR, "%s: bot library used before being setup\n", str);
 		return qfalse;
 	} 
+
+	//エラーチェックに引っかからなかったら、true
 	return qtrue;
 } 
 
@@ -112,10 +118,8 @@ int Export_BotLibSetup(void)
 
 	bot_developer = LibVarGetValue("bot_developer");
 	memset(&botlibglobals, 0, sizeof(botlibglobals)); // bk001207 - init
-	  //initialize byte swapping (litte endian etc.)
-  //	Swap_Init();
+
 	Log_Open("botlib.log");
-	//
 	botimport.Print(PRT_MESSAGE, "------- BotLib Initialization -------\n");
 	//
 	botlibglobals.maxclients = (int)LibVarValue("maxclients", "128");
@@ -143,10 +147,7 @@ int Export_BotLibSetup(void)
 int Export_BotLibShutdown(void)
 {
 	if (!BotLibSetup("BotLibShutdown")) return BLERR_LIBRARYNOTSETUP;
-	#ifndef DEMO
-	//DumpFileCRCs();
-	#endif //DEMO
-		//
+
 	BotShutdownChatAI();		//be_ai_chat.c
 	BotShutdownMoveAI();		//be_ai_move.c
 	BotShutdownGoalAI();		//be_ai_goal.c
@@ -162,8 +163,6 @@ int Export_BotLibShutdown(void)
 	//remove all global defines from the pre compiler
 	PC_RemoveAllGlobalDefines();
 
-	//dump all allocated memory
-//	DumpMemory();
 	#ifdef DEBUG
 	PrintMemoryLabels();
 	#endif
@@ -232,7 +231,6 @@ int Export_BotLibUpdateEntity(int ent, bot_entitystate_t* state)
 
 	return AAS_UpdateEntity(ent, state);
 } 
-
 
 int BotGetReachabilityToGoal(vec3_t origin, int areanum,
 							 int lastgoalareanum, int lastareanum,
