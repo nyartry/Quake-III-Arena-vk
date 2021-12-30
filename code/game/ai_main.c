@@ -55,8 +55,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #define MAX_PATH		144
 
-
- //ボットの状態
+//ボットの状態
 bot_state_t* botstates[MAX_CLIENTS];
 //ボットの数
 int numbots;
@@ -79,13 +78,8 @@ vmCvar_t bot_interbreedbots;
 vmCvar_t bot_interbreedcycle;
 vmCvar_t bot_interbreedwrite;
 
-void ExitLevel(void);
+void ExitLevel(void);//g_main.cに定義がある
 
-/*
-==================
-BotAI_Print
-==================
-*/
 void QDECL BotAI_Print(int type, char* fmt, ...)
 {
 	char str[2048];
@@ -130,12 +124,6 @@ void QDECL BotAI_Print(int type, char* fmt, ...)
 	}
 }
 
-
-/*
-==================
-BotAI_Trace
-==================
-*/
 void BotAI_Trace(bsp_trace_t* bsptrace, vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int passent, int contentmask)
 {
 	trace_t trace;
@@ -157,11 +145,6 @@ void BotAI_Trace(bsp_trace_t* bsptrace, vec3_t start, vec3_t mins, vec3_t maxs, 
 	bsptrace->contents = 0;
 }
 
-/*
-==================
-BotAI_GetClientState
-==================
-*/
 int BotAI_GetClientState(int clientNum, playerState_t* state)
 {
 	gentity_t* ent;
@@ -180,11 +163,6 @@ int BotAI_GetClientState(int clientNum, playerState_t* state)
 	return qtrue;
 }
 
-/*
-==================
-BotAI_GetEntityState
-==================
-*/
 int BotAI_GetEntityState(int entityNum, entityState_t* state)
 {
 	gentity_t* ent;
@@ -198,11 +176,6 @@ int BotAI_GetEntityState(int entityNum, entityState_t* state)
 	return qtrue;
 }
 
-/*
-==================
-BotAI_GetSnapshotEntity
-==================
-*/
 int BotAI_GetSnapshotEntity(int clientNum, int sequence, entityState_t* state)
 {
 	int entNum;
@@ -219,24 +192,15 @@ int BotAI_GetSnapshotEntity(int clientNum, int sequence, entityState_t* state)
 	return sequence + 1;
 }
 
-/*
-==================
-BotAI_BotInitialChat
-==================
-*/
 void QDECL BotAI_BotInitialChat(bot_state_t* bs, char* type, ...)
 {
-	int i;
-	int mcontext;
-
 	va_list	ap;
-	char* p;
 	char* vars[MAX_MATCHVARIABLES];
 
 	memset(vars, 0, sizeof(vars));
 	va_start(ap, type);
-	p = va_arg(ap, char*);
-	for (i = 0; i < MAX_MATCHVARIABLES; i++)
+	char* p = va_arg(ap, char*);
+	for (int i = 0; i < MAX_MATCHVARIABLES; i++)
 	{
 		if (!p)
 		{
@@ -247,16 +211,11 @@ void QDECL BotAI_BotInitialChat(bot_state_t* bs, char* type, ...)
 	}
 	va_end(ap);
 
-	mcontext = BotSynonymContext(bs);
+	int mcontext = BotSynonymContext(bs);
 
 	trap_BotInitialChat(bs->cs, type, mcontext, vars[0], vars[1], vars[2], vars[3], vars[4], vars[5], vars[6], vars[7]);
 }
 
-/*
-==================
-BotTestAAS
-==================
-*/
 void BotTestAAS(vec3_t origin)
 {
 	int areanum;
@@ -268,15 +227,27 @@ void BotTestAAS(vec3_t origin)
 	{
 		if (!trap_AAS_Initialized()) return;
 		areanum = BotPointAreaNum(origin);
-		if (areanum) BotAI_Print(PRT_MESSAGE, "\remtpy area");
-		else BotAI_Print(PRT_MESSAGE, "\r^1SOLID area");
+		if (areanum)
+		{
+			BotAI_Print(PRT_MESSAGE, "\remtpy area");
+		}
+		else
+		{
+			BotAI_Print(PRT_MESSAGE, "\r^1SOLID area");
+		}
 	}
 	else if (bot_testclusters.integer)
 	{
-		if (!trap_AAS_Initialized()) return;
+		if (!trap_AAS_Initialized())
+		{
+			return;
+		}
+
 		areanum = BotPointAreaNum(origin);
 		if (!areanum)
+		{
 			BotAI_Print(PRT_MESSAGE, "\r^1Solid!                              ");
+		}
 		else
 		{
 			trap_AAS_AreaInfo(areanum, &info);
@@ -285,28 +256,36 @@ void BotTestAAS(vec3_t origin)
 	}
 }
 
-/*
-==================
-BotReportStatus
-==================
-*/
 void BotReportStatus(bot_state_t* bs)
 {
 	char goalname[MAX_MESSAGE_SIZE];
 	char netname[MAX_MESSAGE_SIZE];
-	char* leader, flagstatus[32];
-	//
+	char* leader;
+	char flagstatus[32];
+
 	ClientName(bs->client, netname, sizeof(netname));
-	if (Q_stricmp(netname, bs->teamleader) == 0) leader = "L";
-	else leader = " ";
+	if (Q_stricmp(netname, bs->teamleader) == 0)
+	{
+		leader = "L";
+	}
+	else
+	{
+		leader = " ";
+	}
 
 	strcpy(flagstatus, "  ");
 	if (gametype == GT_CTF)
 	{
 		if (BotCTFCarryingFlag(bs))
 		{
-			if (BotTeam(bs) == TEAM_RED) strcpy(flagstatus, S_COLOR_RED"F ");
-			else strcpy(flagstatus, S_COLOR_BLUE"F ");
+			if (BotTeam(bs) == TEAM_RED)
+			{
+				strcpy(flagstatus, S_COLOR_RED"F ");
+			}
+			else
+			{
+				strcpy(flagstatus, S_COLOR_BLUE"F ");
+			}
 		}
 	}
 
@@ -406,18 +385,12 @@ void BotReportStatus(bot_state_t* bs)
 	}
 }
 
-/*
-==================
-BotTeamplayReport
-==================
-*/
 void BotTeamplayReport(void)
 {
-	int i;
 	char buf[MAX_INFO_STRING];
 
 	BotAI_Print(PRT_MESSAGE, S_COLOR_RED"RED\n");
-	for (i = 0; i < maxclients && i < MAX_CLIENTS; i++)
+	for (int i = 0; i < maxclients && i < MAX_CLIENTS; i++)
 	{
 		if (!botstates[i] || !botstates[i]->inuse)
 		{
@@ -435,7 +408,7 @@ void BotTeamplayReport(void)
 	}
 
 	BotAI_Print(PRT_MESSAGE, S_COLOR_BLUE"BLUE\n");
-	for (i = 0; i < maxclients && i < MAX_CLIENTS; i++)
+	for (int i = 0; i < maxclients && i < MAX_CLIENTS; i++)
 	{
 		if (!botstates[i] || !botstates[i]->inuse)
 		{
@@ -453,11 +426,6 @@ void BotTeamplayReport(void)
 	}
 }
 
-/*
-==================
-BotSetInfoConfigString
-==================
-*/
 void BotSetInfoConfigString(bot_state_t* bs)
 {
 	char goalname[MAX_MESSAGE_SIZE];
@@ -465,7 +433,7 @@ void BotSetInfoConfigString(bot_state_t* bs)
 	char action[MAX_MESSAGE_SIZE];
 	char* leader, carrying[32], * cs;
 	bot_goal_t goal;
-	//
+
 	ClientName(bs->client, netname, sizeof(netname));
 	if (Q_stricmp(netname, bs->teamleader) == 0) leader = "L";
 	else leader = " ";
@@ -581,17 +549,11 @@ void BotSetInfoConfigString(bot_state_t* bs)
 	trap_SetConfigstring(CS_BOTINFO + bs->client, cs);
 }
 
-/*
-==============
-BotUpdateInfoConfigStrings
-==============
-*/
 void BotUpdateInfoConfigStrings(void)
 {
-	int i;
 	char buf[MAX_INFO_STRING];
 
-	for (i = 0; i < maxclients && i < MAX_CLIENTS; i++)
+	for (int i = 0; i < maxclients && i < MAX_CLIENTS; i++)
 	{
 		if (!botstates[i] || !botstates[i]->inuse)
 		{
@@ -609,19 +571,13 @@ void BotUpdateInfoConfigStrings(void)
 	}
 }
 
-/*
-==============
-BotInterbreedBots
-==============
-*/
 void BotInterbreedBots(void)
 {
 	float ranks[MAX_CLIENTS];
 	int parent1, parent2, child;
-	int i;
 
-	// get rankings for all the bots
-	for (i = 0; i < MAX_CLIENTS; i++)
+	// すべてのボットのランキングを取得する
+	for (int i = 0; i < MAX_CLIENTS; i++)
 	{
 		if (botstates[i] && botstates[i]->inuse)
 		{
@@ -639,7 +595,7 @@ void BotInterbreedBots(void)
 		trap_BotMutateGoalFuzzyLogic(botstates[child]->gs, 1);
 	}
 	// reset the kills and deaths
-	for (i = 0; i < MAX_CLIENTS; i++)
+	for (int i = 0; i < MAX_CLIENTS; i++)
 	{
 		if (botstates[i] && botstates[i]->inuse)
 		{
@@ -649,20 +605,14 @@ void BotInterbreedBots(void)
 	}
 }
 
-/*
-==============
-BotWriteInterbreeded
-==============
-*/
 void BotWriteInterbreeded(char* filename)
 {
-	float rank, bestrank;
-	int i, bestbot;
+	float rank = 0;
+	float bestrank = 0;
+	int bestbot = -1;
 
-	bestrank = 0;
-	bestbot = -1;
-	// get the best bot
-	for (i = 0; i < MAX_CLIENTS; i++)
+	// 最高のボットを入手
+	for (int i = 0; i < MAX_CLIENTS; i++)
 	{
 		if (botstates[i] && botstates[i]->inuse)
 		{
@@ -680,18 +630,11 @@ void BotWriteInterbreeded(char* filename)
 	}
 	if (bestbot >= 0)
 	{
-		//write out the new goal fuzzy logic
+		//新しい目標のファジー論理を書き出す
 		trap_BotSaveGoalFuzzyLogic(botstates[bestbot]->gs, filename);
 	}
 }
 
-/*
-==============
-BotInterbreedEndMatch
-
-add link back into ExitLevel?
-==============
-*/
 void BotInterbreedEndMatch(void)
 {
 	if (!bot_interbreed)
@@ -713,15 +656,8 @@ void BotInterbreedEndMatch(void)
 	}
 }
 
-/*
-==============
-BotInterbreeding
-==============
-*/
 void BotInterbreeding(void)
 {
-	int i;
-
 	trap_Cvar_Update(&bot_interbreedchar);
 	if (!strlen(bot_interbreedchar.string))
 	{
@@ -737,7 +673,7 @@ void BotInterbreeding(void)
 	}
 
 	//すべてのボットをシャットダウンします
-	for (i = 0; i < MAX_CLIENTS; i++)
+	for (int i = 0; i < MAX_CLIENTS; i++)
 	{
 		if (botstates[i] && botstates[i]->inuse)
 		{
@@ -748,7 +684,7 @@ void BotInterbreeding(void)
 	//すべてのアイテムの重量構成が再ロードされ、共有されていないことを確認してください
 	trap_BotLibVarSet("bot_reloadcharacters", "1");
 	//目的のボットキャラクターを使用してボットの数を追加します
-	for (i = 0; i < bot_interbreedbots.integer; i++)
+	for (int i = 0; i < bot_interbreedbots.integer; i++)
 	{
 		trap_SendConsoleCommand(EXEC_INSERT, va("addbot %s 4 free %i %s%d\n",
 								bot_interbreedchar.string, i * 50, bot_interbreedchar.string, i));
@@ -758,46 +694,33 @@ void BotInterbreeding(void)
 	bot_interbreed = qtrue;
 }
 
-/*
-==============
-BotEntityInfo
-==============
-*/
 void BotEntityInfo(int entnum, aas_entityinfo_t* info)
 {
 	trap_AAS_EntityInfo(entnum, info);
 }
 
-/*
-==============
-NumBots
-==============
-*/
 int NumBots(void)
 {
 	return numbots;
 }
 
-/*
-==============
-BotTeamLeader
-==============
-*/
 int BotTeamLeader(bot_state_t* bs)
 {
 	int leader;
 
 	leader = ClientFromName(bs->teamleader);
-	if (leader < 0) return qfalse;
-	if (!botstates[leader] || !botstates[leader]->inuse) return qfalse;
+	if (leader < 0)
+	{
+		return qfalse;
+	}
+
+	if (!botstates[leader] || !botstates[leader]->inuse)
+	{
+		return qfalse;
+	}
 	return qtrue;
 }
 
-/*
-==============
-AngleDifference
-==============
-*/
 float AngleDifference(float ang1, float ang2)
 {
 	float diff;
@@ -814,11 +737,6 @@ float AngleDifference(float ang1, float ang2)
 	return diff;
 }
 
-/*
-==============
-BotChangeViewAngle
-==============
-*/
 float BotChangeViewAngle(float angle, float ideal_angle, float speed)
 {
 	float move;
@@ -829,38 +747,53 @@ float BotChangeViewAngle(float angle, float ideal_angle, float speed)
 	{
 		return angle;
 	}
+
 	move = ideal_angle - angle;
+
 	if (ideal_angle > angle)
 	{
-		if (move > 180.0) move -= 360.0;
+		if (move > 180.0)
+		{
+			move -= 360.0;
+		}
 	}
 	else
 	{
-		if (move < -180.0) move += 360.0;
+		if (move < -180.0)
+		{
+			move += 360.0;
+		}
 	}
 	if (move > 0)
 	{
-		if (move > speed) move = speed;
+		if (move > speed)
+		{
+			move = speed;
+		}
 	}
 	else
 	{
-		if (move < -speed) move = -speed;
+		if (move < -speed)
+		{
+			move = -speed;
+		}
 	}
 	return AngleMod(angle + move);
 }
 
-/*
-==============
-BotChangeViewAngles
-==============
-*/
 void BotChangeViewAngles(bot_state_t* bs, float thinktime)
 {
-	float diff, factor, maxchange, anglespeed, disired_speed;
-	int i;
+	float diff;
+	float factor;
+	float maxchange;
+	float anglespeed;
+	float disired_speed;
 
-	if (bs->ideal_viewangles[PITCH] > 180) bs->ideal_viewangles[PITCH] -= 360;
-	//
+	if (bs->ideal_viewangles[PITCH] > 180)
+	{
+		bs->ideal_viewangles[PITCH] -= 360;
+	}
+
 	if (bs->enemy >= 0)
 	{
 		factor = trap_Characteristic_BFloat(bs->character, CHARACTERISTIC_VIEW_FACTOR, 0.01f, 1);
@@ -871,17 +804,25 @@ void BotChangeViewAngles(bot_state_t* bs, float thinktime)
 		factor = 0.05f;
 		maxchange = 360;
 	}
-	if (maxchange < 240) maxchange = 240;
-	maxchange *= thinktime;
-	for (i = 0; i < 2; i++)
+
+	if (maxchange < 240)
 	{
-		//
+		maxchange = 240;
+	}
+
+	maxchange *= thinktime;
+
+	for (int i = 0; i < 2; i++)
+	{
 		if (bot_challenge.integer)
 		{
 			//スムーズなスローダウンビューモデル
 			diff = abs(AngleDifference(bs->viewangles[i], bs->ideal_viewangles[i]));
 			anglespeed = diff * factor;
-			if (anglespeed > maxchange) anglespeed = maxchange;
+			if (anglespeed > maxchange)
+			{
+				anglespeed = maxchange;
+			}
 			bs->viewangles[i] = BotChangeViewAngle(bs->viewangles[i],
 												   bs->ideal_viewangles[i], anglespeed);
 		}
@@ -893,33 +834,43 @@ void BotChangeViewAngles(bot_state_t* bs, float thinktime)
 			diff = AngleDifference(bs->viewangles[i], bs->ideal_viewangles[i]);
 			disired_speed = diff * factor;
 			bs->viewanglespeed[i] += (bs->viewanglespeed[i] - disired_speed);
-			if (bs->viewanglespeed[i] > 180) bs->viewanglespeed[i] = maxchange;
-			if (bs->viewanglespeed[i] < -180) bs->viewanglespeed[i] = -maxchange;
+			if (bs->viewanglespeed[i] > 180)
+			{
+				bs->viewanglespeed[i] = maxchange;
+			}
+			if (bs->viewanglespeed[i] < -180)
+			{
+				bs->viewanglespeed[i] = -maxchange;
+			}
 			anglespeed = bs->viewanglespeed[i];
-			if (anglespeed > maxchange) anglespeed = maxchange;
-			if (anglespeed < -maxchange) anglespeed = -maxchange;
+			if (anglespeed > maxchange)
+			{
+				anglespeed = maxchange;
+			}
+			if (anglespeed < -maxchange)
+			{
+				anglespeed = -maxchange;
+			}
 			bs->viewangles[i] += anglespeed;
 			bs->viewangles[i] = AngleMod(bs->viewangles[i]);
 			//デンピング
 			bs->viewanglespeed[i] *= 0.45 * (1 - factor);
 		}
-
 	}
-	if (bs->viewangles[PITCH] > 180) bs->viewangles[PITCH] -= 360;
+
+	if (bs->viewangles[PITCH] > 180)
+	{
+		bs->viewangles[PITCH] -= 360;
+	}
+
 	//エレメンタリーアクション：view
 	trap_EA_View(bs->client, bs->viewangles);
 }
 
-/*
-==============
-BotInputToUserCommand
-==============
-*/
 void BotInputToUserCommand(bot_input_t* bi, usercmd_t* ucmd, int delta_angles[3], int time)
 {
 	vec3_t angles, forward, right;
 	short temp;
-	int j;
 
 	//構造全体をクリアする
 	memset(ucmd, 0, sizeof(usercmd_t));
@@ -953,7 +904,7 @@ void BotInputToUserCommand(bot_input_t* bi, usercmd_t* ucmd, int delta_angles[3]
 	ucmd->angles[YAW] = ANGLE2SHORT(bi->viewangles[YAW]);
 	ucmd->angles[ROLL] = ANGLE2SHORT(bi->viewangles[ROLL]);
 	//デルタ角度を引く
-	for (j = 0; j < 3; j++)
+	for (int j = 0; j < 3; j++)
 	{
 		temp = ucmd->angles[j] - delta_angles[j];
 		/*NOTE: tempを最初にmodにする必要があるため、無効になっています
@@ -968,8 +919,14 @@ void BotInputToUserCommand(bot_input_t* bi, usercmd_t* ucmd, int delta_angles[3]
 	//NOTE: 動きは実際の視野角に相対的です
 	//水平方向の前方と右のベクトルを取得します
 	//範囲[-180、180]のピッチを取得します
-	if (bi->dir[2]) angles[PITCH] = bi->viewangles[PITCH];
-	else angles[PITCH] = 0;
+	if (bi->dir[2])
+	{
+		angles[PITCH] = bi->viewangles[PITCH];
+	}
+	else
+	{
+		angles[PITCH] = 0;
+	}
 	angles[YAW] = bi->viewangles[YAW];
 	angles[ROLL] = 0;
 	AngleVectors(angles, forward, right, NULL);
@@ -980,28 +937,40 @@ void BotInputToUserCommand(bot_input_t* bi, usercmd_t* ucmd, int delta_angles[3]
 	ucmd->rightmove = DotProduct(right, bi->dir) * bi->speed;
 	ucmd->upmove = abs(forward[2]) * bi->dir[2] * bi->speed;
 	//通常のキーボードの動き
-	if (bi->actionflags & ACTION_MOVEFORWARD) ucmd->forwardmove += 127;
-	if (bi->actionflags & ACTION_MOVEBACK) ucmd->forwardmove -= 127;
-	if (bi->actionflags & ACTION_MOVELEFT) ucmd->rightmove -= 127;
-	if (bi->actionflags & ACTION_MOVERIGHT) ucmd->rightmove += 127;
+	if (bi->actionflags & ACTION_MOVEFORWARD)
+	{
+		ucmd->forwardmove += 127;
+	}
+	if (bi->actionflags & ACTION_MOVEBACK)
+	{
+		ucmd->forwardmove -= 127;
+	}
+	if (bi->actionflags & ACTION_MOVELEFT)
+	{
+		ucmd->rightmove -= 127;
+	}
+	if (bi->actionflags & ACTION_MOVERIGHT)
+	{
+		ucmd->rightmove += 127;
+	}
 	//ジャンプ/移動
-	if (bi->actionflags & ACTION_JUMP) ucmd->upmove += 127;
+	if (bi->actionflags & ACTION_JUMP)
+	{
+		ucmd->upmove += 127;
+	}
 	//しゃがむ/移動
-	if (bi->actionflags & ACTION_CROUCH) ucmd->upmove -= 127;
+	if (bi->actionflags & ACTION_CROUCH)
+	{
+		ucmd->upmove -= 127;
+	}
 }
 
-/*
-==============
-BotUpdateInput
-==============
-*/
 void BotUpdateInput(bot_state_t* bs, int time, int elapsed_time)
 {
 	bot_input_t bi;
-	int j;
 
 	//ボットの現在のビュー角度にデルタ角度を追加します
-	for (j = 0; j < 3; j++)
+	for (int j = 0; j < 3; j++)
 	{
 		bs->viewangles[j] = AngleMod(bs->viewangles[j] + SHORT2ANGLE(bs->cur_ps.delta_angles[j]));
 	}
@@ -1017,17 +986,12 @@ void BotUpdateInput(bot_state_t* bs, int time, int elapsed_time)
 	//ボット入力をusercmdに変換します
 	BotInputToUserCommand(&bi, &bs->lastucmd, bs->cur_ps.delta_angles, time);
 	//デルタ角度を引く
-	for (j = 0; j < 3; j++)
+	for (int j = 0; j < 3; j++)
 	{
 		bs->viewangles[j] = AngleMod(bs->viewangles[j] - SHORT2ANGLE(bs->cur_ps.delta_angles[j]));
 	}
 }
 
-/*
-==============
-BotAIRegularUpdate
-==============
-*/
 void BotAIRegularUpdate(void)
 {
 	if (regularupdate_time < FloatTime())
@@ -1037,43 +1001,36 @@ void BotAIRegularUpdate(void)
 	}
 }
 
-/*
-==============
-RemoveColorEscapeSequences
-==============
-*/
 void RemoveColorEscapeSequences(char* text)
 {
-	int i, l;
+	int l = 0;
 
-	l = 0;
-	for (i = 0; text[i]; i++)
+	for (int i = 0; text[i]; i++)
 	{
 		if (Q_IsColorString(&text[i]))
 		{
 			i++;
 			continue;
 		}
+
 		if (text[i] > 0x7E)
+		{
 			continue;
-		text[l++] = text[i];
+		}
+
+		text[l] = text[i];
+		l++;
 	}
 	text[l] = '\0';
 }
 
-/*
-==============
-BotAI
-==============
-*/
 int BotAI(int client, float thinktime)
 {
 	bot_state_t* bs;
-	char buf[1024], * args;
-	int j;
+	char buf[1024];
+	char *args;
 
 	trap_EA_ResetInput(client);
-	//
 	bs = botstates[client];
 	if (!bs || !bs->inuse)
 	{
@@ -1089,7 +1046,11 @@ int BotAI(int client, float thinktime)
 	{
 		//bufがコマンドを指し、argsがコマンド引数を指すようにします
 		args = strchr(buf, ' ');
-		if (!args) continue;
+		if (!args)
+		{
+			continue;
+		}
+
 		*args++ = '\0';
 
 		//引数からカラーエスパスシーケンスを削除します
@@ -1122,7 +1083,6 @@ int BotAI(int client, float thinktime)
 			args[strlen(args) - 1] = '\0';
 			trap_BotQueueConsoleMessage(bs->cs, CMS_CHAT, args);
 		}
-
 		//ミッションパック？
 		#ifdef MISSIONPACK
 		else if (!Q_stricmp(buf, "vchat"))
@@ -1147,7 +1107,7 @@ int BotAI(int client, float thinktime)
 	}
 
 	//ボットの現在のビュー角度にデルタ角度を追加することを無視します
-	for (j = 0; j < 3; j++)
+	for (int j = 0; j < 3; j++)
 	{
 		bs->viewangles[j] = AngleMod(bs->viewangles[j] + SHORT2ANGLE(bs->cur_ps.delta_angles[j]));
 	}
@@ -1167,7 +1127,7 @@ int BotAI(int client, float thinktime)
 	//AIフレームごとに武器の選択を設定する
 	trap_EA_SelectWeapon(bs->client, bs->weaponnum);
 	//デルタ角度を引く
-	for (j = 0; j < 3; j++)
+	for (int j = 0; j < 3; j++)
 	{
 		bs->viewangles[j] = AngleMod(bs->viewangles[j] - SHORT2ANGLE(bs->cur_ps.delta_angles[j]));
 	}
@@ -1175,18 +1135,11 @@ int BotAI(int client, float thinktime)
 	return qtrue;
 }
 
-/*
-==================
-BotScheduleBotThink
-==================
-*/
 void BotScheduleBotThink(void)
 {
-	int i, botnum;
+	int botnum = 0;
 
-	botnum = 0;
-
-	for (i = 0; i < MAX_CLIENTS; i++)
+	for (int i = 0; i < MAX_CLIENTS; i++)
 	{
 		if (!botstates[i] || !botstates[i]->inuse)
 		{
@@ -1198,11 +1151,6 @@ void BotScheduleBotThink(void)
 	}
 }
 
-/*
-==============
-BotWriteSessionData
-==============
-*/
 void BotWriteSessionData(bot_state_t* bs)
 {
 	const char* s;
@@ -1237,14 +1185,9 @@ void BotWriteSessionData(bot_state_t* bs)
 	trap_Cvar_Set(var, s);
 }
 
-/*
-==============
-BotReadSessionData
-==============
-*/
 void BotReadSessionData(bot_state_t* bs)
 {
-	char	s[MAX_STRING_CHARS];
+	char s[MAX_STRING_CHARS];
 	const char* var;
 
 	var = va("botsession%i", bs->client);
@@ -1275,11 +1218,6 @@ void BotReadSessionData(bot_state_t* bs)
 	);
 }
 
-/*
-==============
-BotAISetupClient
-==============
-*/
 int BotAISetupClient(int client, struct bot_settings_s* settings, qboolean restart)
 {
 	char filename[MAX_PATH];
@@ -1399,11 +1337,6 @@ int BotAISetupClient(int client, struct bot_settings_s* settings, qboolean resta
 	return qtrue;
 }
 
-/*
-==============
-BotAIShutdownClient
-==============
-*/
 int BotAIShutdownClient(int client, qboolean restart)
 {
 	bot_state_t* bs;
@@ -1448,18 +1381,17 @@ int BotAIShutdownClient(int client, qboolean restart)
 	return qtrue;
 }
 
-/*
-==============
-BotResetState
-
-called when a bot enters the intermission or observer mode and
-when the level is changed
-==============
-*/
 void BotResetState(bot_state_t* bs)
 {
-	int client, entitynum, inuse;
-	int movestate, goalstate, chatstate, weaponstate;
+	//状態保持の一時変数。bsのリセット後に、再代入する
+	int client;
+	int entitynum;
+	int inuse;
+	int movestate;
+	int goalstate;
+	int chatstate;
+	int weaponstate;
+
 	bot_settings_t settings;
 	int character;
 	playerState_t ps;//現在のプレーヤーの状態
@@ -1480,8 +1412,10 @@ void BotResetState(bot_state_t* bs)
 	//無料のチェックポイントとパトロールポイント
 	BotFreeWaypoints(bs->checkpoints);
 	BotFreeWaypoints(bs->patrolpoints);
+
 	//状態全体をリセットする
 	memset(bs, 0, sizeof(bot_state_t));
+
 	//リセットしてはいけない状態のものをコピーして戻す
 	bs->ms = movestate;
 	bs->gs = goalstate;
@@ -1503,15 +1437,9 @@ void BotResetState(bot_state_t* bs)
 	if (bs->ms) trap_BotResetAvoidReach(bs->ms);
 }
 
-/*
-==============
-BotAILoadMap
-==============
-*/
 int BotAILoadMap(int restart)
 {
-	int			i;
-	vmCvar_t	mapname;
+	vmCvar_t mapname;
 
 	if (!restart)
 	{
@@ -1519,7 +1447,7 @@ int BotAILoadMap(int restart)
 		trap_BotLibLoadMap(mapname.string);
 	}
 
-	for (i = 0; i < MAX_CLIENTS; i++)
+	for (int i = 0; i < MAX_CLIENTS; i++)
 	{
 		if (botstates[i] && botstates[i]->inuse)
 		{
@@ -1538,14 +1466,8 @@ int BotAILoadMap(int restart)
 void ProximityMine_Trigger(gentity_t* trigger, gentity_t* other, trace_t* trace);
 #endif
 
-/*
-==================
-BotAIStartFrame
-==================
-*/
 int BotAIStartFrame(int time)
 {
-	int i;
 	gentity_t* ent;
 	bot_entitystate_t state;
 	int elapsed_time, thinktime;
@@ -1574,7 +1496,7 @@ int BotAIStartFrame(int time)
 	if (bot_pause.integer)
 	{
 		// フレームごとにボットユーザーコマンドを実行する
-		for (i = 0; i < MAX_CLIENTS; i++)
+		for (int i = 0; i < MAX_CLIENTS; i++)
 		{
 			if (!botstates[i] || !botstates[i]->inuse)
 			{
@@ -1636,7 +1558,7 @@ int BotAIStartFrame(int time)
 		if (!trap_AAS_Initialized()) return qfalse;
 
 		//botlibのエンティティを更新します
-		for (i = 0; i < MAX_GENTITIES; i++)
+		for (int i = 0; i < MAX_GENTITIES; i++)
 		{
 			ent = &g_entities[i];
 			if (!ent->inuse)
@@ -1678,9 +1600,9 @@ int BotAIStartFrame(int time)
 				}
 			}
 			#endif
-			//
+
 			memset(&state, 0, sizeof(bot_entitystate_t));
-			//
+
 			VectorCopy(ent->r.currentOrigin, state.origin);
 			if (i < MAX_CLIENTS)
 			{
@@ -1717,7 +1639,7 @@ int BotAIStartFrame(int time)
 	floattime = trap_AAS_Time();
 
 	// スケジュールされたボットAIを実行する
-	for (i = 0; i < MAX_CLIENTS; i++)
+	for (int i = 0; i < MAX_CLIENTS; i++)
 	{
 		if (!botstates[i] || !botstates[i]->inuse)
 		{
@@ -1741,7 +1663,7 @@ int BotAIStartFrame(int time)
 
 
 	// フレームごとにボットユーザーコマンドを実行する
-	for (i = 0; i < MAX_CLIENTS; i++)
+	for (int i = 0; i < MAX_CLIENTS; i++)
 	{
 		if (!botstates[i] || !botstates[i]->inuse)
 		{
@@ -1759,11 +1681,6 @@ int BotAIStartFrame(int time)
 	return qtrue;
 }
 
-/*
-==============
-BotInitLibrary
-==============
-*/
 int BotInitLibrary(void)
 {
 	char buf[144];
@@ -1833,15 +1750,8 @@ int BotInitLibrary(void)
 	return trap_BotLibSetup();
 }
 
-/*
-==============
-BotAISetup
-==============
-*/
 int BotAISetup(int restart)
 {
-	int	errnum;
-
 	trap_Cvar_Register(&bot_thinktime, "bot_thinktime", "100", CVAR_CHEAT);
 	trap_Cvar_Register(&bot_memorydump, "bot_memorydump", "0", CVAR_CHEAT);
 	trap_Cvar_Register(&bot_saveroutingcache, "bot_saveroutingcache", "0", CVAR_CHEAT);
@@ -1864,7 +1774,7 @@ int BotAISetup(int restart)
 	//ボットの状態を初期化する
 	memset(botstates, 0, sizeof(botstates));
 
-	errnum = BotInitLibrary();
+	int errnum = BotInitLibrary();
 	if (errnum != BLERR_NOERROR)
 	{
 		return qfalse;
@@ -1872,21 +1782,14 @@ int BotAISetup(int restart)
 	return qtrue;
 }
 
-/*
-==============
-BotAIShutdown
-==============
-*/
 int BotAIShutdown(int restart)
 {
-
-	int i;
 
 	//トーナメントのためにゲームが再開された場合
 	if (restart)
 	{
 		//botlib内のすべてのボットをシャットダウンします
-		for (i = 0; i < MAX_CLIENTS; i++)
+		for (int i = 0; i < MAX_CLIENTS; i++)
 		{
 			if (botstates[i] && botstates[i]->inuse)
 			{

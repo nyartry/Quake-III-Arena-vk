@@ -30,72 +30,94 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  *
  *****************************************************************************/
 
-//#define DEBUG
 #define CTF
 
 #define MAX_ITEMS					256
-//bot flags
-#define BFL_STRAFERIGHT				1	//strafe to the right
-#define BFL_ATTACKED				2	//bot has attacked last ai frame
-#define BFL_ATTACKJUMPED			4	//bot jumped during attack last frame
-#define BFL_AIMATENEMY				8	//bot aimed at the enemy this frame
-#define BFL_AVOIDRIGHT				16	//avoid obstacles by going to the right
-#define BFL_IDEALVIEWSET			32	//bot has ideal view angles set
-#define BFL_FIGHTSUICIDAL			64	//bot is in a suicidal fight
-//long term goal types
-#define LTG_TEAMHELP				1	//help a team mate
-#define LTG_TEAMACCOMPANY			2	//accompany a team mate
-#define LTG_DEFENDKEYAREA			3	//defend a key area
-#define LTG_GETFLAG					4	//get the enemy flag
-#define LTG_RUSHBASE				5	//rush to the base
-#define LTG_RETURNFLAG				6	//return the flag
-#define LTG_CAMP					7	//camp somewhere
-#define LTG_CAMPORDER				8	//ordered to camp somewhere
-#define LTG_PATROL					9	//patrol
-#define LTG_GETITEM					10	//get an item
-#define LTG_KILL					11	//kill someone
-#define LTG_HARVEST					12	//harvest skulls
-#define LTG_ATTACKENEMYBASE			13	//attack the enemy base
+
+
+ //ボットフラグ
+
+#define BFL_STRAFERIGHT				1	//右にストラフ
+#define BFL_ATTACKED				2	//ボットが最後のAIフレームを攻撃しました
+#define BFL_ATTACKJUMPED			4	//攻撃の最後のフレームでボットがジャンプしました
+#define BFL_AIMATENEMY				8	//このフレームで敵を狙ったボット
+#define BFL_AVOIDRIGHT				16	//右に行くことで障害物を避けてください
+#define BFL_IDEALVIEWSET			32	//ボットには理想的な視野角が設定されています
+#define BFL_FIGHTSUICIDAL			64	//ボットは自殺の戦いにあります
+
+
+//長期的な目標の種類
+
+#define LTG_TEAMHELP				1	//チームメイトを助ける
+#define LTG_TEAMACCOMPANY			2	//チームメイトに同行
+#define LTG_DEFENDKEYAREA			3	//重要な領域を守る
+#define LTG_GETFLAG					4	//敵の旗を手に入れよう
+#define LTG_RUSHBASE				5	//基地に急いで
+#define LTG_RETURNFLAG				6	//フラグを返す
+#define LTG_CAMP					7	//どこかにキャンプ
+#define LTG_CAMPORDER				8	//どこかにキャンプするように命じられた
+#define LTG_PATROL					9	//パトロール
+#define LTG_GETITEM					10	//アイテムを入手
+#define LTG_KILL					11	//誰かを殺す
+#define LTG_HARVEST					12	//頭蓋骨を収穫する
+#define LTG_ATTACKENEMYBASE			13	//敵の基地を攻撃する
 #define LTG_MAKELOVE_UNDER			14
 #define LTG_MAKELOVE_ONTOP			15
-//some goal dedication times
-#define TEAM_HELP_TIME				60	//1 minute teamplay help time
-#define TEAM_ACCOMPANY_TIME			600	//10 minutes teamplay accompany time
-#define TEAM_DEFENDKEYAREA_TIME		600	//10 minutes ctf defend base time
-#define TEAM_CAMP_TIME				600	//10 minutes camping time
-#define TEAM_PATROL_TIME			600	//10 minutes patrolling time
-#define TEAM_LEAD_TIME				600	//10 minutes taking the lead
-#define TEAM_GETITEM_TIME			60	//1 minute
-#define	TEAM_KILL_SOMEONE			180	//3 minute to kill someone
-#define TEAM_ATTACKENEMYBASE_TIME	600	//10 minutes
-#define TEAM_HARVEST_TIME			120	//2 minutes
-#define CTF_GETFLAG_TIME			600	//10 minutes ctf get flag time
-#define CTF_RUSHBASE_TIME			120	//2 minutes ctf rush base time
-#define CTF_RETURNFLAG_TIME			180	//3 minutes to return the flag
-#define CTF_ROAM_TIME				60	//1 minute ctf roam time
-//patrol flags
+
+
+//いくつかの目標の献身的な時間
+
+#define TEAM_HELP_TIME				60	//1分間のチームプレイヘルプ時間
+#define TEAM_ACCOMPANY_TIME			600	//10分のチームプレーが時間に伴う
+#define TEAM_DEFENDKEYAREA_TIME		600	//10分ctf防御ベースタイム
+#define TEAM_CAMP_TIME				600	//キャンプ時間10分
+#define TEAM_PATROL_TIME			600	//10分の巡視時間
+#define TEAM_LEAD_TIME				600	//リードして10分
+#define TEAM_GETITEM_TIME			60	//1分
+#define	TEAM_KILL_SOMEONE			180	//誰かを殺すために3分
+#define TEAM_ATTACKENEMYBASE_TIME	600	//10分
+#define TEAM_HARVEST_TIME			120	//2分
+#define CTF_GETFLAG_TIME			600	//10分ctf取得フラグ時間
+#define CTF_RUSHBASE_TIME			120	//2分ctfラッシュベースタイム
+#define CTF_RETURNFLAG_TIME			180	//旗を返すのに3分
+#define CTF_ROAM_TIME				60	//1分のctfローミング時間
+
+
+//パトロールフラグ
+
 #define PATROL_LOOP					1
 #define PATROL_REVERSE				2
 #define PATROL_BACK					4
-//teamplay task preference
+
+
+//チームプレイタスクの設定
+
 #define TEAMTP_DEFENDER				1
 #define TEAMTP_ATTACKER				2
-//CTF strategy
+
+
+//CTF戦略
+
 #define CTFS_AGRESSIVE				1
-//copied from the aas file header
+
+
+//aasファイルヘッダーからコピー
+
 #define PRESENCE_NONE				1
 #define PRESENCE_NORMAL				2
 #define PRESENCE_CROUCH				4
-//
+
 #define MAX_PROXMINES				64
 
-//check points
+
+//チェックポイント
+
 typedef struct bot_waypoint_s
 {
-	int			inuse;
-	char		name[32];
-	bot_goal_t	goal;
-	struct		bot_waypoint_s *next, *prev;
+	int inuse;
+	char name[32];
+	bot_goal_t goal;
+	struct bot_waypoint_s* next, * prev;
 } bot_waypoint_t;
 
 #define MAX_ACTIVATESTACK		8
@@ -104,196 +126,207 @@ typedef struct bot_waypoint_s
 typedef struct bot_activategoal_s
 {
 	int inuse;
-	bot_goal_t goal;						//goal to activate (buttons etc.)
-	float time;								//time to activate something
-	float start_time;						//time starting to activate something
-	float justused_time;					//time the goal was used
-	int shoot;								//true if bot has to shoot to activate
-	int weapon;								//weapon to be used for activation
-	vec3_t target;							//target to shoot at to activate something
-	vec3_t origin;							//origin of the blocking entity to activate
-	int areas[MAX_ACTIVATEAREAS];			//routing areas disabled by blocking entity
-	int numareas;							//number of disabled routing areas
-	int areasdisabled;						//true if the areas are disabled for the routing
-	struct bot_activategoal_s *next;		//next activate goal on stack
+	bot_goal_t goal;						//起動する目標（ボタンなど）
+	float time;								//何かを活性化する時間
+	float start_time;						//何かをアクティブにし始める時間
+	float justused_time;					//目標が使用された時間
+	int shoot;								//ボットがアクティブ化するために撃たなければならない場合はtrue
+	int weapon;								//アクティベーションに使用する武器
+	vec3_t target;							//何かを活性化するために撃つターゲット
+	vec3_t origin;							//アクティブにするブロッキングエンティティの起点
+	int areas[MAX_ACTIVATEAREAS];			//ブロックエンティティによって無効にされたルーティングエリア
+	int numareas;							//無効になっているルーティングエリアの数
+	int areasdisabled;						//エリアがルーティングに対して無効になっている場合はtrue
+	struct bot_activategoal_s* next;		//スタック上の次のアクティブ化ゴール
 } bot_activategoal_t;
 
-//bot state
+//ボットの状態
 typedef struct bot_state_s
 {
-	int inuse;										//true if this state is used by a bot client
-	int botthink_residual;							//residual for the bot thinks
-	int client;										//client number of the bot
-	int entitynum;									//entity number of the bot
-	playerState_t cur_ps;							//current player state
-	int last_eFlags;								//last ps flags
-	usercmd_t lastucmd;								//usercmd from last frame
-	int entityeventTime[1024];						//last entity event time
-	//
-	bot_settings_t settings;						//several bot settings
-	int (*ainode)(struct bot_state_s *bs);			//current AI node
-	float thinktime;								//time the bot thinks this frame
-	vec3_t origin;									//origin of the bot
-	vec3_t velocity;								//velocity of the bot
-	int presencetype;								//presence type of the bot
-	vec3_t eye;										//eye coordinates of the bot
-	int areanum;									//the number of the area the bot is in
-	int inventory[MAX_ITEMS];						//string with items amounts the bot has
-	int tfl;										//the travel flags the bot uses
-	int flags;										//several flags
-	int respawn_wait;								//wait until respawned
-	int lasthealth;									//health value previous frame
-	int lastkilledplayer;							//last killed player
-	int lastkilledby;								//player that last killed this bot
-	int botdeathtype;								//the death type of the bot
-	int enemydeathtype;								//the death type of the enemy
-	int botsuicide;									//true when the bot suicides
-	int enemysuicide;								//true when the enemy of the bot suicides
-	int setupcount;									//true when the bot has just been setup
-	int map_restart;									//true when the map is being restarted
-	int entergamechat;								//true when the bot used an enter game chat
-	int num_deaths;									//number of time this bot died
-	int num_kills;									//number of kills of this bot
-	int revenge_enemy;								//the revenge enemy
-	int revenge_kills;								//number of kills the enemy made
-	int lastframe_health;							//health value the last frame
-	int lasthitcount;								//number of hits last frame
-	int chatto;										//chat to all or team
-	float walker;									//walker charactertic
-	float ltime;									//local bot time
-	float entergame_time;							//time the bot entered the game
-	float ltg_time;									//long term goal time
-	float nbg_time;									//nearby goal time
-	float respawn_time;								//time the bot takes to respawn
-	float respawnchat_time;							//time the bot started a chat during respawn
-	float chase_time;								//time the bot will chase the enemy
-	float enemyvisible_time;						//time the enemy was last visible
-	float check_time;								//time to check for nearby items
-	float stand_time;								//time the bot is standing still
-	float lastchat_time;							//time the bot last selected a chat
-	float kamikaze_time;							//time to check for kamikaze usage
-	float invulnerability_time;						//time to check for invulnerability usage
-	float standfindenemy_time;						//time to find enemy while standing
-	float attackstrafe_time;						//time the bot is strafing in one dir
-	float attackcrouch_time;						//time the bot will stop crouching
-	float attackchase_time;							//time the bot chases during actual attack
-	float attackjump_time;							//time the bot jumped during attack
-	float enemysight_time;							//time before reacting to enemy
-	float enemydeath_time;							//time the enemy died
-	float enemyposition_time;						//time the position and velocity of the enemy were stored
-	float defendaway_time;							//time away while defending
-	float defendaway_range;							//max travel time away from defend area
-	float rushbaseaway_time;						//time away from rushing to the base
-	float attackaway_time;							//time away from attacking the enemy base
-	float harvestaway_time;							//time away from harvesting
-	float ctfroam_time;								//time the bot is roaming in ctf
-	float killedenemy_time;							//time the bot killed the enemy
-	float arrive_time;								//time arrived (at companion)
-	float lastair_time;								//last time the bot had air
-	float teleport_time;							//last time the bot teleported
-	float camp_time;								//last time camped
-	float camp_range;								//camp range
-	float weaponchange_time;						//time the bot started changing weapons
-	float firethrottlewait_time;					//amount of time to wait
-	float firethrottleshoot_time;					//amount of time to shoot
-	float notblocked_time;							//last time the bot was not blocked
-	float blockedbyavoidspot_time;					//time blocked by an avoid spot
-	float predictobstacles_time;					//last time the bot predicted obstacles
-	int predictobstacles_goalareanum;				//last goal areanum the bot predicted obstacles for
+	int inuse;										//この状態がボットクライアントによって使用されている場合はtrue
+	int botthink_residual;							//ボットの残余は考えています
+	int client;										//ボットのクライアント番号
+	int entitynum;									//ボットのエンティティ番号
+	playerState_t cur_ps;							//現在のプレーヤーの状態
+	int last_eFlags;								//最後のpsフラグ
+	usercmd_t lastucmd;								//最後のフレームからのusercmd
+	int entityeventTime[1024];						//最後のエンティティイベント時間
+
+	bot_settings_t settings;						//いくつかのボット設定
+	int (*ainode)(struct bot_state_s* bs);			//現在のAIノード
+	float thinktime;								//ボットがこのフレームを考える時間
+	vec3_t origin;									//ボットの起源
+	vec3_t velocity;								//ボットの速度
+	int presencetype;								//ボットのプレゼンスタイプ
+	vec3_t eye;										//ボットの目の座標
+	int areanum;									//ボットがいるエリアの数
+	int inventory[MAX_ITEMS];						//ボットが持っているアイテム量の文字列
+	int tfl;										//ボットが使用する旅行フラグ
+	int flags;										//いくつかのフラグ
+	int respawn_wait;								//再出現するまで待つ
+	int lasthealth;									//ヘルス値前のフレーム
+	int lastkilledplayer;							//最後に殺されたプレイヤー
+	int lastkilledby;								//このボットを最後に殺したプレイヤー
+	int botdeathtype;								//ボットの死のタイプ
+	int enemydeathtype;								//敵の死のタイプ
+	int botsuicide;									//ボットが自殺した場合はtrue
+	int enemysuicide;								//ボットの敵が自殺した場合はtrue
+	int setupcount;									//ボットがセットアップされたばかりの場合はtrue
+	int map_restart;								//マップが再起動されているときにtrue
+	int entergamechat;								//ボットがゲーム開始チャットを使用した場合はtrue
+	int num_deaths;									//このボットが死んだ回数
+	int num_kills;									//このボットのキル数
+	int revenge_enemy;								//復讐の敵
+	int revenge_kills;								//敵が行ったキルの数
+	int lastframe_health;							//最後のフレームのヘルス値
+	int lasthitcount;								//最後のフレームのヒット数
+	int chatto;										//すべてまたはチームとチャット
+	float walker;									//特徴的なウォーカー
+	float ltime;									//ローカルボット時間
+	float entergame_time;							//ボットがゲームに参加した時間
+	float ltg_time;									//長期目標時間
+	float nbg_time;									//近くのゴールタイム
+	float respawn_time;								//ボットがリスポーンするのにかかる時間
+	float respawnchat_time;							//ボットがリスポーン中にチャットを開始した時間
+	float chase_time;								//ボットが敵を追いかける時間
+	float enemyvisible_time;						//敵が最後に見えた時間
+	float check_time;								//近くのアイテムをチェックする時間
+	float stand_time;								//ボットが静止している時間
+	float lastchat_time;							//ボットが最後にチャットを選択した時刻
+	float kamikaze_time;							//カミカゼの使用状況を確認する時間
+	float invulnerability_time;						//不死身の使用法をチェックする時間
+	float standfindenemy_time;						//立ったまま敵を見つける時間
+	float attackstrafe_time;						//ボットが1つのディレクトリでストレイフしている時間
+	float attackcrouch_time;						//ボットがしゃがむのをやめる時間
+	float attackchase_time;							//ボットが実際の攻撃中に追跡する時間
+	float attackjump_time;							//攻撃中にボットがジャンプした時間
+	float enemysight_time;							//敵に反応するまでの時間
+	float enemydeath_time;							//敵が死んだ時間
+	float enemyposition_time;						//敵の位置と速度が保存された時間
+	float defendaway_time;							//防御しながら離れて
+	float defendaway_range;							//防御エリアからの最大移動時間
+	float rushbaseaway_time;						//基地に急ぐことから離れた時間
+	float attackaway_time;							//敵の基地を攻撃することから離れた時間
+	float harvestaway_time;							//収穫から離れた時間
+	float ctfroam_time;								//ボットがctfでローミングしている時間
+	float killedenemy_time;							//ボットが敵を殺した時間
+	float arrive_time;								//到着時間（コンパニオン）
+	float lastair_time;								//前回ボットに空気があったとき
+	float teleport_time;							//前回ボットがテレポートしたとき
+	float camp_time;								//前回キャンプ
+	float camp_range;								//キャンプ範囲
+	float weaponchange_time;						//ボットが武器を変更し始めた時間
+	float firethrottlewait_time;					//待つ時間
+	float firethrottleshoot_time;					//撮影する時間
+	float notblocked_time;							//前回ボットがブロックされなかったとき
+	float blockedbyavoidspot_time;					//回避スポットによってブロックされた時間
+	float predictobstacles_time;					//前回ボットが障害物を予測したとき
+	int predictobstacles_goalareanum;				//ボットが予測した最後のゴールareanum
 	vec3_t aimtarget;
-	vec3_t enemyvelocity;							//enemy velocity 0.5 secs ago during battle
-	vec3_t enemyorigin;								//enemy origin 0.5 secs ago during battle
-	//
-	int kamikazebody;								//kamikaze body
+	vec3_t enemyvelocity;							//戦闘中の0.5秒前の敵の速度
+	vec3_t enemyorigin;								//戦闘中の0.5秒前の敵の起源
+
+	int kamikazebody;								//カミカゼボディ
 	int proxmines[MAX_PROXMINES];
 	int numproxmines;
-	//
-	int character;									//the bot character
-	int ms;											//move state of the bot
-	int gs;											//goal state of the bot
-	int cs;											//chat state of the bot
-	int ws;											//weapon state of the bot
-	//
-	int enemy;										//enemy entity number
-	int lastenemyareanum;							//last reachability area the enemy was in
-	vec3_t lastenemyorigin;							//last origin of the enemy in the reachability area
-	int weaponnum;									//current weapon number
-	vec3_t viewangles;								//current view angles
-	vec3_t ideal_viewangles;						//ideal view angles
+
+	int character;									//ボットキャラクター
+	int ms;											//ボットの状態を移動します
+	int gs;											//ボットの目標状態
+	int cs;											//ボットのチャット状態
+	int ws;											//ボットの武器の状態
+
+	int enemy;										//敵エンティティ番号
+	int lastenemyareanum;							//敵がいた最後の到達可能エリア
+	vec3_t lastenemyorigin;							//到達可能エリアでの敵の最後の起源
+	int weaponnum;									//現在の武器番号
+	vec3_t viewangles;								//現在の視野角
+	vec3_t ideal_viewangles;						//理想的な視野角
 	vec3_t viewanglespeed;
-	//
-	int ltgtype;									//long term goal type
-	// team goals
-	int teammate;									//team mate involved in this team goal
-	int decisionmaker;								//player who decided to go for this goal
-	int ordered;									//true if ordered to do something
-	float order_time;								//time ordered to do something
-	int owndecision_time;							//time the bot made it's own decision
-	bot_goal_t teamgoal;							//the team goal
-	bot_goal_t altroutegoal;						//alternative route goal
-	float reachedaltroutegoal_time;					//time the bot reached the alt route goal
-	float teammessage_time;							//time to message team mates what the bot is doing
-	float teamgoal_time;							//time to stop helping team mate
-	float teammatevisible_time;						//last time the team mate was NOT visible
-	int teamtaskpreference;							//team task preference
-	// last ordered team goal
+
+	int ltgtype;									//長期目標タイプ
+
+
+	//チームの目標
+
+	int teammate;									//このチームの目標に関与するチームメイト
+	int decisionmaker;								//このゴールに行くことにしたプレーヤー
+	int ordered;									//何かをするように命じられた場合はtrue
+	float order_time;								//何かをするように命じられた時間
+	int owndecision_time;							//ボットが独自の決定を下した時間
+	bot_goal_t teamgoal;							//チームの目標
+	bot_goal_t altroutegoal;						//代替ルートの目標
+	float reachedaltroutegoal_time;					//ボットが代替ルートの目標に到達した時間
+	float teammessage_time;							//ボットが行っていることをチームメイトにメッセージする時間
+	float teamgoal_time;							//チームメイトを助けるのをやめる時間
+	float teammatevisible_time;						//前回チームメイトが見えなかった
+	int teamtaskpreference;							//チームタスクの好み
+
+
+	//最後に注文したチームの目標
+
 	int lastgoal_decisionmaker;
 	int lastgoal_ltgtype;
 	int lastgoal_teammate;
 	bot_goal_t lastgoal_teamgoal;
-	// for leading team mates
-	int lead_teammate;								//team mate the bot is leading
-	bot_goal_t lead_teamgoal;						//team goal while leading
-	float lead_time;								//time leading someone
-	float leadvisible_time;							//last time the team mate was visible
-	float leadmessage_time;							//last time a messaged was sent to the team mate
-	float leadbackup_time;							//time backing up towards team mate
-	//
-	char teamleader[32];							//netname of the team leader
-	float askteamleader_time;						//time asked for team leader
-	float becometeamleader_time;					//time the bot will become the team leader
-	float teamgiveorders_time;						//time to give team orders
-	float lastflagcapture_time;						//last time a flag was captured
-	int numteammates;								//number of team mates
-	int redflagstatus;								//0 = at base, 1 = not at base
-	int blueflagstatus;								//0 = at base, 1 = not at base
-	int neutralflagstatus;							//0 = at base, 1 = our team has flag, 2 = enemy team has flag, 3 = enemy team dropped the flag
-	int flagstatuschanged;							//flag status changed
-	int forceorders;								//true if forced to give orders
-	int flagcarrier;								//team mate carrying the enemy flag
-	int ctfstrategy;								//ctf strategy
-	char subteam[32];								//sub team name
-	float formation_dist;							//formation team mate intervening space
-	char formation_teammate[16];					//netname of the team mate the bot uses for relative positioning
-	float formation_angle;							//angle relative to the formation team mate
-	vec3_t formation_dir;							//the direction the formation is moving in
-	vec3_t formation_origin;						//origin the bot uses for relative positioning
-	bot_goal_t formation_goal;						//formation goal
 
-	bot_activategoal_t *activatestack;				//first activate goal on the stack
-	bot_activategoal_t activategoalheap[MAX_ACTIVATESTACK];	//activate goal heap
 
-	bot_waypoint_t *checkpoints;					//check points
-	bot_waypoint_t *patrolpoints;					//patrol points
-	bot_waypoint_t *curpatrolpoint;					//current patrol point the bot is going for
-	int patrolflags;								//patrol flags
+	// 主要なチームメイトのために
+
+	int lead_teammate;								//ボットがリードしているチームメイト
+	bot_goal_t lead_teamgoal;						//リードしながらチームの目標
+	float lead_time;								//誰かを導く時間
+	float leadvisible_time;							//前回チームメイトが見えた時
+	float leadmessage_time;							//前回メッセージがチームメイトに送信されたとき
+	float leadbackup_time;							//チームメイトに向けてバックアップする時間
+
+
+	char teamleader[32];							//チームリーダーのネット名
+	float askteamleader_time;						//チームリーダーを求めた時間
+	float becometeamleader_time;					//ボットがチームリーダーになる時間
+	float teamgiveorders_time;						//チームオーダーを出す時間
+	float lastflagcapture_time;						//前回フラグがキャプチャされたとき
+	int numteammates;								//チームメイトの数
+	int redflagstatus;								//0 = ベースにある、1 = ベースにない
+	int blueflagstatus;								//0 = ベースにある、1 = ベースにない
+	int neutralflagstatus;							//0 = 基地で、1 = 私たちのチームは旗を持っています、2 = 敵チームは旗を持っています、3 = 敵チームは旗を落としました
+	int flagstatuschanged;							//フラグのステータスが変更されました
+	int forceorders;								//注文を強制された場合はtrue
+	int flagcarrier;								//敵の旗を持っているチームメイト
+	int ctfstrategy;								//ctf戦略
+	char subteam[32];								//サブチーム名
+	float formation_dist;							//フォーメーションチームメイトの介在スペース
+	char formation_teammate[16];					//ボットが相対的なポジショニングに使用するチームメイトのネット名
+	float formation_angle;							//フォーメーションチームメイトに対する相対的な角度
+	vec3_t formation_dir;							//フォーメーションが移動する方向
+	vec3_t formation_origin;						//ボットが相対測位に使用する原点
+	bot_goal_t formation_goal;						//フォーメーションゴール
+
+	bot_activategoal_t* activatestack;				//スタックの最初のアクティブ化ゴール
+	bot_activategoal_t activategoalheap[MAX_ACTIVATESTACK];	//ゴールヒープをアクティブ化
+
+	bot_waypoint_t* checkpoints;					//チェックポイント
+	bot_waypoint_t* patrolpoints;					//パトロールポイント
+	bot_waypoint_t* curpatrolpoint;					//ボットが目指す現在のパトロールポイント
+	int patrolflags;								//パトロールフラグ
+
 } bot_state_t;
 
-//resets the whole bot state
-void BotResetState(bot_state_t *bs);
-//returns the number of bots in the game
+//ボットの状態全体をリセットします
+void BotResetState(bot_state_t* bs);
+//ゲーム内のボットの数を返します
 int NumBots(void);
-//returns info about the entity
-void BotEntityInfo(int entnum, aas_entityinfo_t *info);
+//エンティティに関する情報を返します
+void BotEntityInfo(int entnum, aas_entityinfo_t* info);
 
 extern float floattime;
 #define FloatTime() floattime
 
-// from the game source
-void	QDECL BotAI_Print(int type, char *fmt, ...);
-void	QDECL QDECL BotAI_BotInitialChat( bot_state_t *bs, char *type, ... );
-void	BotAI_Trace(bsp_trace_t *bsptrace, vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int passent, int contentmask);
-int		BotAI_GetClientState( int clientNum, playerState_t *state );
-int		BotAI_GetEntityState( int entityNum, entityState_t *state );
-int		BotAI_GetSnapshotEntity( int clientNum, int sequence, entityState_t *state );
-int		BotTeamLeader(bot_state_t *bs);
+// ゲームソースから
+void	QDECL BotAI_Print(int type, char* fmt, ...);
+void	QDECL QDECL BotAI_BotInitialChat(bot_state_t* bs, char* type, ...);
+void	BotAI_Trace(bsp_trace_t* bsptrace, vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int passent, int contentmask);
+int		BotAI_GetClientState(int clientNum, playerState_t* state);
+int		BotAI_GetEntityState(int entityNum, entityState_t* state);
+int		BotAI_GetSnapshotEntity(int clientNum, int sequence, entityState_t* state);
+int		BotTeamLeader(bot_state_t* bs);
