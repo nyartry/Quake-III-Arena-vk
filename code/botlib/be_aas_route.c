@@ -79,7 +79,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #ifdef ROUTING_DEBUG
 int numareacacheupdates;
 int numportalcacheupdates;
-#endif //ROUTING_DEBUG
+#endif
 
 int routingcachesize;
 int max_routingcachesize;
@@ -91,7 +91,7 @@ void AAS_RoutingInfo(void)
 	botimport.Print(PRT_MESSAGE, "%d portal cache updates\n", numportalcacheupdates);
 	botimport.Print(PRT_MESSAGE, "%d bytes routing cache\n", routingcachesize);
 }
-#endif //ROUTING_DEBUG
+#endif
 
 // returns the number of the area in the cluster
 // assumes the given area is in the given cluster or a portal of the cluster
@@ -470,7 +470,7 @@ int AAS_PortalMaxTravelTime(int portalnum)
 	revreach = &aasworld.reversedreachability[portal->areanum];
 	//settings of the portal area
 	settings = &aasworld.areasettings[portal->areanum];
-	//
+
 	maxt = 0;
 	for (l = 0; l < settings->numreachableareas; l++)
 	{
@@ -497,7 +497,6 @@ void AAS_InitPortalMaxTravelTimes(void)
 	for (i = 0; i < aasworld.numportals; i++)
 	{
 		aasworld.portalmaxtraveltimes[i] = AAS_PortalMaxTravelTime(i);
-		//botimport.Print(PRT_MESSAGE, "portal %d max tt = %d\n", i, aasworld.portalmaxtraveltimes[i]);
 	}
 }
 
@@ -545,13 +544,12 @@ aas_routingcache_t* AAS_AllocRoutingCache(int numtraveltimes)
 	aas_routingcache_t* cache;
 	int size;
 
-	//
 	size = sizeof(aas_routingcache_t)
 		+ numtraveltimes * sizeof(unsigned short int)
 		+ numtraveltimes * sizeof(unsigned char);
-	//
+
 	routingcachesize += size;
-	//
+
 	cache = (aas_routingcache_t*)GetClearedMemory(size);
 	cache->reachabilities = (unsigned char*)cache + sizeof(aas_routingcache_t)
 		+ numtraveltimes * sizeof(unsigned short int);
@@ -567,6 +565,7 @@ void AAS_FreeAllClusterAreaCache(void)
 
 	//free all cluster cache if existing
 	if (!aasworld.clusterareacache) return;
+
 	//free caches
 	for (i = 0; i < aasworld.numclusters; i++)
 	{
@@ -581,6 +580,7 @@ void AAS_FreeAllClusterAreaCache(void)
 			aasworld.clusterareacache[i][j] = NULL;
 		}
 	}
+
 	//free the cluster cache array
 	FreeMemory(aasworld.clusterareacache);
 	aasworld.clusterareacache = NULL;
@@ -591,11 +591,11 @@ void AAS_InitClusterAreaCache(void)
 	int i, size;
 	char* ptr;
 
-	//
 	for (size = 0, i = 0; i < aasworld.numclusters; i++)
 	{
 		size += aasworld.clusters[i].numareas;
 	}
+
 	//two dimensional array with pointers for every cluster to routing cache
 	//for every area in that cluster
 	ptr = (char*)GetClearedMemory(
@@ -633,7 +633,6 @@ void AAS_FreeAllPortalCache(void)
 
 void AAS_InitPortalCache(void)
 {
-	//
 	aasworld.portalcache = (aas_routingcache_t**)GetClearedMemory(
 		aasworld.numareas * sizeof(aas_routingcache_t*));
 }
@@ -644,7 +643,7 @@ void AAS_InitRoutingUpdate(void)
 
 	//free routing update fields if already existing
 	if (aasworld.areaupdate) FreeMemory(aasworld.areaupdate);
-	//
+
 	maxreachabilityareas = 0;
 	for (i = 0; i < aasworld.numclusters; i++)
 	{
@@ -653,10 +652,11 @@ void AAS_InitRoutingUpdate(void)
 			maxreachabilityareas = aasworld.clusters[i].numreachabilityareas;
 		}
 	}
+
 	//allocate memory for the routing update fields
 	aasworld.areaupdate = (aas_routingupdate_t*)GetClearedMemory(
 		maxreachabilityareas * sizeof(aas_routingupdate_t));
-	//
+
 	if (aasworld.portalupdate) FreeMemory(aasworld.portalupdate);
 	//allocate memory for the portal update fields
 	aasworld.portalupdate = (aas_routingupdate_t*)GetClearedMemory(
@@ -665,18 +665,29 @@ void AAS_InitRoutingUpdate(void)
 
 void AAS_CreateAllRoutingCache(void)
 {
-	int i, j, t;
+	int  temp;
 
 	aasworld.initialized = qtrue;
 	botimport.Print(PRT_MESSAGE, "AAS_CreateAllRoutingCache\n");
-	for (i = 1; i < aasworld.numareas; i++)
+
+	for (int i = 1; i < aasworld.numareas; i++)
 	{
-		if (!AAS_AreaReachability(i)) continue;
-		for (j = 1; j < aasworld.numareas; j++)
+		if (!AAS_AreaReachability(i))
 		{
-			if (i == j) continue;
-			if (!AAS_AreaReachability(j)) continue;
-			t = AAS_AreaTravelTimeToGoalArea(i, aasworld.areas[i].center, j, TFL_DEFAULT);
+			continue;
+		}
+
+		for (int j = 1; j < aasworld.numareas; j++)
+		{
+			if (i == j)
+			{
+				continue;
+			}
+			if (!AAS_AreaReachability(j))
+			{
+				continue;
+			}
+			temp = AAS_AreaTravelTimeToGoalArea(i, aasworld.areas[i].center, j, TFL_DEFAULT);
 		}
 	}
 	aasworld.initialized = qfalse;
@@ -871,7 +882,6 @@ int AAS_ReadRouteCache(void)
 	botimport.FS_FCloseFile(fp);
 	return qtrue;
 }
-
 
 #define MAX_REACHABILITYPASSAREAS		32
 
@@ -1284,11 +1294,6 @@ aas_routingcache_t* AAS_GetPortalRoutingCache(int clusternum, int areanum, int t
 	return cache;
 }
 
-//
-
-
-
-
 int AAS_AreaRouteToGoalArea(int areanum, vec3_t origin, int goalareanum, int travelflags, int* traveltime, int* reachnum)
 {
 	int clusternum, goalclusternum, portalnum, i, clusterareanum, bestreachnum;
@@ -1469,11 +1474,6 @@ int AAS_AreaRouteToGoalArea(int areanum, vec3_t origin, int goalareanum, int tra
 	return qtrue;
 }
 
-//
-
-
-
-
 int AAS_AreaTravelTimeToGoalArea(int areanum, vec3_t origin, int goalareanum, int travelflags)
 {
 	int traveltime, reachnum;
@@ -1484,11 +1484,6 @@ int AAS_AreaTravelTimeToGoalArea(int areanum, vec3_t origin, int goalareanum, in
 	}
 	return 0;
 }
-
-//
-
-
-
 
 int AAS_AreaReachabilityToGoalArea(int areanum, vec3_t origin, int goalareanum, int travelflags)
 {
@@ -1502,11 +1497,6 @@ int AAS_AreaReachabilityToGoalArea(int areanum, vec3_t origin, int goalareanum, 
 }
 
 // predict the route and stop on one of the stop events
-//
-
-
-
-
 int AAS_PredictRoute(struct aas_predictroute_s* route, int areanum, vec3_t origin,
 					 int goalareanum, int travelflags, int maxareas, int maxtime,
 					 int stopevent, int stopcontents, int stoptfl, int stopareanum)
@@ -1611,20 +1601,10 @@ int AAS_PredictRoute(struct aas_predictroute_s* route, int areanum, vec3_t origi
 	return qtrue;
 }
 
-//
-
-
-
-
 int AAS_BridgeWalkable(int areanum)
 {
 	return qfalse;
 }
-
-//
-
-
-
 
 void AAS_ReachabilityFromNum(int num, struct aas_reachability_s* reach)
 {
@@ -1640,11 +1620,6 @@ void AAS_ReachabilityFromNum(int num, struct aas_reachability_s* reach)
 	}
 	Com_Memcpy(reach, &aasworld.reachability[num], sizeof(aas_reachability_t));;
 }
-
-//
-
-
-
 
 int AAS_NextAreaReachability(int areanum, int reachnum)
 {
@@ -1676,11 +1651,6 @@ int AAS_NextAreaReachability(int areanum, int reachnum)
 	return reachnum;
 }
 
-//
-
-
-
-
 int AAS_NextModelReachability(int num, int modelnum)
 {
 	int i;
@@ -1702,11 +1672,6 @@ int AAS_NextModelReachability(int num, int modelnum)
 	}
 	return 0;
 }
-
-//
-
-
-
 
 int AAS_RandomGoalArea(int areanum, int travelflags, int* goalareanum, vec3_t goalorigin)
 {

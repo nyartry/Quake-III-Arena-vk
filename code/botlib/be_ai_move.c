@@ -2359,7 +2359,7 @@ bot_moveresult_t BotFinishTravel_JumpPad(bot_movestate_t* ms, aas_reachability_t
 		speed = 400;
 	}
 	BotCheckBlocked(ms, hordir, qtrue, &result);
-	//elemantary action move in direction
+	//初歩的な行動は方向に動く
 	EA_Move(ms->client, hordir, speed);
 	VectorCopy(hordir, result.movedir);
 
@@ -2401,7 +2401,7 @@ bot_moveresult_t BotMoveInGoalArea(bot_movestate_t* ms, bot_goal_t* goal)
 	float dist, speed;
 
 	BotClearMoveResult(&result);
-	//walk straight to the goal origin
+	//ゴールの原点までまっすぐ歩く
 	dir[0] = goal->origin[0] - ms->origin[0];
 	dir[1] = goal->origin[1] - ms->origin[1];
 	if (ms->moveflags & MFL_SWIMMING)
@@ -2421,7 +2421,7 @@ bot_moveresult_t BotMoveInGoalArea(bot_movestate_t* ms, bot_goal_t* goal)
 	if (speed < 10) speed = 0;
 
 	BotCheckBlocked(ms, dir, qtrue, &result);
-	//elemantary action move in direction
+	//初歩的な行動は方向に動く
 	EA_Move(ms->client, dir, speed);
 	VectorCopy(dir, result.movedir);
 	//

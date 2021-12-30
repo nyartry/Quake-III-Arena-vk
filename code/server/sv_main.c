@@ -325,8 +325,9 @@ void SVC_Status( netadr_t from ) {
 	// to prevent timed spoofed reply packets that add ghost servers
 	Info_SetValueForKey( infostring, "challenge", Cmd_Argv(1) );
 
-	// add "demo" to the sv_keywords if restricted
-	if ( Cvar_VariableValue( "fs_restrict" ) ) {
+	// 制限されている場合は、sv_keywordsに"demo"を追加します
+	if ( Cvar_VariableValue( "fs_restrict" ) ) 
+	{
 		char	keywords[MAX_INFO_STRING];
 
 		Com_sprintf( keywords, sizeof( keywords ), "demo %s",

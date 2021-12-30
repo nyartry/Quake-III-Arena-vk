@@ -69,9 +69,9 @@ cvar_t* cl_inGameVideo;
 cvar_t* cl_serverStatusResendTime;
 cvar_t* cl_trn;
 
-clientActive_t		cl;
-clientConnection_t	clc;
-clientStatic_t		cls;
+clientActive_t cl;
+clientConnection_t clc;
+clientStatic_t cls;
 vm_t* cgvm;
 
 // リフレッシュDLLからエクスポートされた関数を含む構造
@@ -546,15 +546,15 @@ void CL_PlayDemo_f(void)
 		return;
 	}
 
-	// make sure a local server is killed
+	// ローカルサーバーが強制終了されていることを確認してください
 	Cvar_Set("sv_killserver", "1");
 
 	CL_Disconnect(qtrue);
 
-	// open the demo file
+	// デモファイルを開く
 	arg = Cmd_Argv(1);
 
-	// check for an extension .dm_?? (?? is protocol)
+	// 拡張子を確認してください .dm_?? (?? is protocol)
 	ext_test = arg + strlen(arg) - 6;
 	if ((strlen(arg) > 6) && (ext_test[0] == '.') && ((ext_test[1] == 'd') || (ext_test[1] == 'D')) && ((ext_test[2] == 'm') || (ext_test[2] == 'M')) && (ext_test[3] == '_'))
 	{
@@ -597,13 +597,13 @@ void CL_PlayDemo_f(void)
 	clc.demoplaying = qtrue;
 	Q_strncpyz(cls.servername, Cmd_Argv(1), sizeof(cls.servername));
 
-	// read demo messages until connected
+	// 接続されるまでデモメッセージを読む
 	while (cls.state >= CA_CONNECTED && cls.state < CA_PRIMED)
 	{
 		CL_ReadDemoMessage();
 	}
-	// don't get the first snapshot this frame, to prevent the long
-	// time from the gamestate load from messing causing a time skip
+	// このフレームの最初のスナップショットを取得しないでください。
+	// これは、ゲーム状態のロードからの長時間が混乱してタイムスキップが発生するのを防ぐためです。
 	clc.firstDemoFrameSkipped = qfalse;
 }
 

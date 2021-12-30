@@ -697,9 +697,9 @@ CL_MouseMove
 */
 void CL_MouseMove(usercmd_t* cmd)
 {
-	float	mx, my;
-	float	accelSensitivity;
-	float	rate;
+	float mx, my;
+	float accelSensitivity;
+	float rate;
 
 	// allow mouse smoothing
 	if (m_filter->integer)
@@ -802,11 +802,10 @@ void CL_FinishMove(usercmd_t* cmd)
 {
 	int		i;
 
-	// copy the state that the cgame is currently sending
+	// cgameが現在送信している状態をコピーします
 	cmd->weapon = cl.cgameUserCmdValue;
 
-	// send the current server time so the amount of movement
-	// can be determined without allowing cheating
+	// 現在のサーバー時間を送信して、不正行為を許可せずに移動量を決定できるようにします
 	cmd->serverTime = cl.serverTime;
 
 	for (i = 0; i < 3; i++)
@@ -815,7 +814,6 @@ void CL_FinishMove(usercmd_t* cmd)
 	}
 }
 
-
 /*
 =================
 CL_CreateCmd
@@ -823,8 +821,8 @@ CL_CreateCmd
 */
 usercmd_t CL_CreateCmd(void)
 {
-	usercmd_t	cmd;
-	vec3_t		oldAngles;
+	usercmd_t cmd;
+	vec3_t oldAngles;
 
 	VectorCopy(cl.viewangles, oldAngles);
 
@@ -886,9 +884,6 @@ CL_CreateNewCommands
 */
 void CL_CreateNewCommands(void)
 {
-	usercmd_t* cmd;
-	int cmdNum;
-
 	// ゲーム状態になるまでusercmdsを作成する必要はありません
 	if (cls.state < CA_PRIMED)
 	{
@@ -904,12 +899,11 @@ void CL_CreateNewCommands(void)
 	}
 	old_com_frameTime = com_frameTime;
 
-
 	// このフレームのコマンドを生成します
 	cl.cmdNumber++;
-	cmdNum = cl.cmdNumber & CMD_MASK;
+	int cmdNum = cl.cmdNumber & CMD_MASK;
 	cl.cmds[cmdNum] = CL_CreateCmd();//マウス、キーボード、ジョイパッドなどの入力処理
-	cmd = &cl.cmds[cmdNum];
+	usercmd_t* cmd = &cl.cmds[cmdNum];//HACK:usercmd_t* cmdは無意味に見える
 }
 
 /*
