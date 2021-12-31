@@ -169,9 +169,18 @@ int BotAI_GetEntityState(int entityNum, entityState_t* state)
 
 	ent = &g_entities[entityNum];
 	memset(state, 0, sizeof(entityState_t));
-	if (!ent->inuse) return qfalse;
-	if (!ent->r.linked) return qfalse;
-	if (ent->r.svFlags & SVF_NOCLIENT) return qfalse;
+	if (!ent->inuse)
+	{
+		return qfalse;
+	}
+	if (!ent->r.linked)
+	{
+		return qfalse;
+	}
+	if (ent->r.svFlags & SVF_NOCLIENT)
+	{
+		return qfalse;
+	}
 	memcpy(state, &ent->s, sizeof(entityState_t));
 	return qtrue;
 }
@@ -218,16 +227,13 @@ void QDECL BotAI_BotInitialChat(bot_state_t* bs, char* type, ...)
 
 void BotTestAAS(vec3_t origin)
 {
-	int areanum;
-	aas_areainfo_t info;
-
 	trap_Cvar_Update(&bot_testsolid);
 	trap_Cvar_Update(&bot_testclusters);
 	if (bot_testsolid.integer)
 	{
 		if (!trap_AAS_Initialized()) return;
-		areanum = BotPointAreaNum(origin);
-		if (areanum)
+		int areaNum = BotPointAreaNum(origin);
+		if (areaNum)
 		{
 			BotAI_Print(PRT_MESSAGE, "\remtpy area");
 		}
@@ -243,15 +249,16 @@ void BotTestAAS(vec3_t origin)
 			return;
 		}
 
-		areanum = BotPointAreaNum(origin);
-		if (!areanum)
+		int areaNum = BotPointAreaNum(origin);
+		if (!areaNum)
 		{
 			BotAI_Print(PRT_MESSAGE, "\r^1Solid!                              ");
 		}
 		else
 		{
-			trap_AAS_AreaInfo(areanum, &info);
-			BotAI_Print(PRT_MESSAGE, "\rarea %d, cluster %d       ", areanum, info.cluster);
+			aas_areainfo_t info;
+			trap_AAS_AreaInfo(areaNum, &info);
+			BotAI_Print(PRT_MESSAGE, "\rarea %d, cluster %d       ", areaNum, info.cluster);
 		}
 	}
 }

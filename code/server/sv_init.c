@@ -488,7 +488,7 @@ void SV_SpawnServer(char* server, qboolean killBots)
 	sv.state = SS_LOADING;
 
 	// 他のすべてのエンティティをロードしてスポーンします
-	SV_InitGameProgs();
+	SV_InitGameProgs();//SV_InitGameVM・VM_Callが呼ばれる
 
 	// ゲームが変更された場合はmap_restartを許可しない
 	sv_gametype->modified = qfalse;
