@@ -82,6 +82,7 @@ vmCvar_t	pmove_fixed;
 vmCvar_t	pmove_msec;
 vmCvar_t	g_rankings;
 vmCvar_t	g_listEntity;
+
 #ifdef MISSIONPACK
 vmCvar_t	g_obeliskHealth;
 vmCvar_t	g_obeliskRegenPeriod;
@@ -240,7 +241,6 @@ int vmMain(int command, int arg0, int arg1, int arg2, int arg3, int arg4, int ar
 	return -1;
 }
 
-
 void QDECL G_Printf(const char* fmt, ...)
 {
 	va_list		argptr;
@@ -269,40 +269,44 @@ void QDECL G_Error(const char* fmt, ...)
 ================
 G_FindTeams
 
-Chain together all entities with a matching team field.
-Entity teams are used for item groups and multi-entity mover groups.
+一致するチームフィールドを持つすべてのエンティティをチェーンします。
+エンティティチームは、アイテムグループとマルチエンティティムーバーグループに使用されます。
 
-All but the first will have the FL_TEAMSLAVE flag set and teammaster field set
-All but the last will have the teamchain field set to the next one
+最初のものを除くすべてで、FL_TEAMSLAVEフラグが設定され、teammasterフィールドが設定されます
+最後を除くすべてのチームチェーンフィールドが次のフィールドに設定されます
 ================
 */
 void G_FindTeams(void)
 {
-	gentity_t* e, * e2;
-	int		i, j;
-	int		c, c2;
+	gentity_t* e;
+	gentity_t* e2;
+	int i;
+	int j;
 
-	c = 0;
-	c2 = 0;
+	int c = 0;
+	int c2 = 0;
+
 	for (i = 1, e = g_entities + i; i < level.num_entities; i++, e++)
 	{
-		if (!e->inuse)
+		if ((!e->inuse) 
+			|| (!e->team) 
+			|| (e->flags & FL_TEAMSLAVE))
+		{
 			continue;
-		if (!e->team)
-			continue;
-		if (e->flags & FL_TEAMSLAVE)
-			continue;
+		}
+
 		e->teammaster = e;
 		c++;
 		c2++;
 		for (j = i + 1, e2 = e + 1; j < level.num_entities; j++, e2++)
 		{
-			if (!e2->inuse)
+			if ((!e2->inuse)
+				|| (!e2->team)
+				|| (e2->flags & FL_TEAMSLAVE))
+			{
 				continue;
-			if (!e2->team)
-				continue;
-			if (e2->flags & FL_TEAMSLAVE)
-				continue;
+			}
+
 			if (!strcmp(e->team, e2->team))
 			{
 				c2++;
@@ -311,7 +315,7 @@ void G_FindTeams(void)
 				e2->teammaster = e;
 				e2->flags |= FL_TEAMSLAVE;
 
-				// make sure that targets only point at the master
+				// ターゲットがマスターのみを指すようにしてください
 				if (e2->targetname)
 				{
 					e->targetname = e2->targetname;
@@ -340,11 +344,6 @@ void G_RemapTeamShaders()
 }
 
 
-/*
-=================
-G_RegisterCvars
-=================
-*/
 void G_RegisterCvars(void)
 {
 	int			i;
@@ -379,11 +378,6 @@ void G_RegisterCvars(void)
 	level.warmupModificationCount = g_warmup.modificationCount;
 }
 
-/*
-=================
-G_UpdateCvars
-=================
-*/
 void G_UpdateCvars(void)
 {
 	int			i;
@@ -420,12 +414,6 @@ void G_UpdateCvars(void)
 	}
 }
 
-/*
-============
-G_InitGame
-
-============
-*/
 void G_InitGame(int levelTime, int randomSeed, int restart)
 {
 	int					i;
@@ -544,12 +532,6 @@ void G_InitGame(int levelTime, int randomSeed, int restart)
 }
 
 
-
-/*
-=================
-G_ShutdownGame
-=================
-*/
 void G_ShutdownGame(int restart)
 {
 	G_Printf("==== ShutdownGame ====\n");
@@ -575,8 +557,7 @@ void G_ShutdownGame(int restart)
 //===================================================================
 
 #ifndef GAME_HARD_LINKED
-// this is only here so the functions in q_shared.c and bg_*.c can link
-
+//これはここだけなので、q_shared.cとbg_*.cの関数はリンクできます
 void QDECL Com_Error(int level, const char* error, ...)
 {
 	va_list		argptr;
@@ -615,8 +596,7 @@ PLAYER COUNTING / SCORE SORTING
 =============
 AddTournamentPlayer
 
-If there are less than two tournament players, put a
-spectator in the game and restart
+トーナメントプレーヤーが2人未満の場合は、観客をゲームに入れて再起動します
 =============
 */
 void AddTournamentPlayer(void)
@@ -677,7 +657,7 @@ void AddTournamentPlayer(void)
 =======================
 RemoveTournamentLoser
 
-Make the loser a spectator at the back of the line
+敗者をラインの後ろの観客にする
 =======================
 */
 void RemoveTournamentLoser(void)
@@ -700,11 +680,6 @@ void RemoveTournamentLoser(void)
 	SetTeam(&g_entities[clientNum], "s");
 }
 
-/*
-=======================
-RemoveTournamentWinner
-=======================
-*/
 void RemoveTournamentWinner(void)
 {
 	int			clientNum;
@@ -725,11 +700,6 @@ void RemoveTournamentWinner(void)
 	SetTeam(&g_entities[clientNum], "s");
 }
 
-/*
-=======================
-AdjustTournamentScores
-=======================
-*/
 void AdjustTournamentScores(void)
 {
 	int			clientNum;
@@ -750,12 +720,6 @@ void AdjustTournamentScores(void)
 
 }
 
-/*
-=============
-SortRanks
-
-=============
-*/
 int QDECL SortRanks(const void* a, const void* b)
 {
 	gclient_t* ca, * cb;
@@ -824,9 +788,8 @@ int QDECL SortRanks(const void* a, const void* b)
 ============
 CalculateRanks
 
-Recalculates the score ranks of all players
-This will be called on every client connect, begin, disconnect, death,
-and team change.
+すべてのプレーヤーのスコアランクを再計算します。
+これは、クライアントの接続、開始、切断、終了、およびチーム変更のたびに呼び出されます。
 ============
 */
 void CalculateRanks(void)
@@ -983,8 +946,7 @@ MAP CHANGING
 ========================
 SendScoreboardMessageToAllClients
 
-Do this at BeginIntermission time and whenever ranks are recalculated
-due to enters/exits/forced team changes
+BeginIntermission時、およびチームの出入り/強制変更によりランクが再計算されるたびにこれを実行します
 ========================
 */
 void SendScoreboardMessageToAllClients(void)
@@ -1004,8 +966,8 @@ void SendScoreboardMessageToAllClients(void)
 ========================
 MoveClientToIntermission
 
-When the intermission starts, this will be called for all players.
-If a new client connects, this will be called after the spawn function.
+休憩が始まると、これはすべてのプレイヤーに呼び出されます。
+新しいクライアントが接続すると、これはspawn関数の後に呼び出されます。
 ========================
 */
 void MoveClientToIntermission(gentity_t* ent)
@@ -1015,7 +977,6 @@ void MoveClientToIntermission(gentity_t* ent)
 	{
 		StopFollowing(ent);
 	}
-
 
 	// move to the spot
 	VectorCopy(level.intermission_origin, ent->s.origin);
@@ -1039,30 +1000,29 @@ void MoveClientToIntermission(gentity_t* ent)
 ==================
 FindIntermissionPoint
 
-This is also used for spectator spawns
+これは、観客のスポーンにも使用されます
 ==================
 */
 void FindIntermissionPoint(void)
 {
-	gentity_t* ent, * target;
-	vec3_t		dir;
-
-	// find the intermission spot
-	ent = G_Find(NULL, FOFS(classname), "info_player_intermission");
+	// 休憩スポットを探す（要するに、復活ポイント？）
+	gentity_t* ent = G_Find(NULL, FOFS(classname), "info_player_intermission");
 	if (!ent)
-	{	// the map creator forgot to put in an intermission point...
+	{	
+		// マップ作成者が休憩ポイントを置くのを忘れました...
 		SelectSpawnPoint(vec3_origin, level.intermission_origin, level.intermission_angle);
 	}
 	else
 	{
 		VectorCopy(ent->s.origin, level.intermission_origin);
 		VectorCopy(ent->s.angles, level.intermission_angle);
-		// if it has a target, look towards it
+		// ターゲットがある場合は、それに目を向けてください
 		if (ent->target)
 		{
-			target = G_PickTarget(ent->target);
+			gentity_t* target = G_PickTarget(ent->target);
 			if (target)
 			{
+				vec3_t dir;
 				VectorSubtract(target->s.origin, level.intermission_origin, dir);
 				vectoangles(dir, level.intermission_angle);
 			}
@@ -1071,22 +1031,16 @@ void FindIntermissionPoint(void)
 
 }
 
-/*
-==================
-BeginIntermission
-==================
-*/
 void BeginIntermission(void)
 {
-	int			i;
 	gentity_t* client;
 
 	if (level.intermissiontime)
 	{
-		return;		// already active
+		return;// すでにアクティブ
 	}
 
-	// if in tournement mode, change the wins / losses
+	// トーナメントモードの場合は、勝ち/負けを変更します
 	if (g_gametype.integer == GT_TOURNAMENT)
 	{
 		AdjustTournamentScores();
@@ -1102,7 +1056,7 @@ void BeginIntermission(void)
 		UpdateTournamentInfo();
 	}
 	#else
-	// if single player game
+	//シングルプレイヤーゲームの場合
 	if (g_gametype.integer == GT_SINGLE_PLAYER)
 	{
 		UpdateTournamentInfo();
@@ -1110,13 +1064,15 @@ void BeginIntermission(void)
 	}
 	#endif
 
-	// move all clients to the intermission point
-	for (i = 0; i < level.maxclients; i++)
+	//すべてのクライアントを休憩ポイントに移動します
+	for (int i = 0; i < level.maxclients; i++)
 	{
 		client = g_entities + i;
 		if (!client->inuse)
+		{
 			continue;
-		// respawn if dead
+		}
+		// 死んだらリスポーン
 		if (client->health <= 0)
 		{
 			respawn(client);
@@ -1124,31 +1080,27 @@ void BeginIntermission(void)
 		MoveClientToIntermission(client);
 	}
 
-	// send the current scoring to all clients
+	// 現在のスコアをすべてのクライアントに送信します
 	SendScoreboardMessageToAllClients();
 
 }
-
 
 /*
 =============
 ExitLevel
 
-When the intermission has been exited, the server is either killed
-or moved to a new level based on the "nextmap" cvar
-
+休憩が終了すると、サーバーは強制終了されるか、「nextmap」cvarに基づいて新しいレベルに移動されます。
 =============
 */
 void ExitLevel(void)
 {
-	int		i;
 	gclient_t* cl;
 
-	//bot interbreeding
+	//ボットの交配
 	BotInterbreedEndMatch();
 
-	// if we are running a tournement map, kick the loser to spectator status,
-	// which will automatically grab the next spectator and restart
+	// トーナメントマップを実行している場合は、敗者を観客のステータスにキックします。
+	// これにより、次の観客が自動的に取得され、再起動されます。
 	if (g_gametype.integer == GT_TOURNAMENT)
 	{
 		if (!level.restarted)
@@ -1162,15 +1114,14 @@ void ExitLevel(void)
 		return;
 	}
 
-
 	trap_SendConsoleCommand(EXEC_APPEND, "vstr nextmap\n");
 	level.changemap = NULL;
 	level.intermissiontime = 0;
 
-	// reset all the scores so we don't enter the intermission again
+	// 休憩時間に入らないように、すべてのスコアをリセットします
 	level.teamScores[TEAM_RED] = 0;
 	level.teamScores[TEAM_BLUE] = 0;
-	for (i = 0; i < g_maxclients.integer; i++)
+	for (int i = 0; i < g_maxclients.integer; i++)
 	{
 		cl = level.clients + i;
 		if (cl->pers.connected != CON_CONNECTED)
@@ -1180,12 +1131,12 @@ void ExitLevel(void)
 		cl->ps.persistant[PERS_SCORE] = 0;
 	}
 
-	// we need to do this here before chaning to CON_CONNECTING
+	// CON CONNECTINGに変更する前に、ここでこれを行う必要があります
 	G_WriteSessionData();
 
-	// change all client states to connecting, so the early players into the
-	// next level will know the others aren't done reconnecting
-	for (i = 0; i < g_maxclients.integer; i++)
+	// すべてのクライアントの状態を接続に変更して、
+	// 次のレベルへの初期のプレーヤーは、他のプレーヤーが再接続を完了していないことを認識します
+	for (int i = 0; i < g_maxclients.integer; i++)
 	{
 		if (level.clients[i].pers.connected == CON_CONNECTED)
 		{
@@ -1199,20 +1150,19 @@ void ExitLevel(void)
 =================
 G_LogPrintf
 
-Print to the logfile with a time stamp if it is open
+ログファイルが開いている場合は、タイムスタンプを付けてログファイルに出力します
 =================
 */
 void QDECL G_LogPrintf(const char* fmt, ...)
 {
-	va_list		argptr;
-	char		string[1024];
-	int			min, tens, sec;
+	va_list argptr;
+	char string[1024];
 
-	sec = level.time / 1000;
+	int sec = level.time / 1000;
 
-	min = sec / 60;
+	int min = sec / 60;
 	sec -= min * 60;
-	tens = sec / 10;
+	int tens = sec / 10;
 	sec -= tens * 10;
 
 	Com_sprintf(string, sizeof(string), "%3i:%i%i ", min, tens, sec);
@@ -1238,26 +1188,27 @@ void QDECL G_LogPrintf(const char* fmt, ...)
 ================
 LogExit
 
-Append information about this game to the log file
+このゲームに関する情報をログファイルに追加します
 ================
 */
 void LogExit(const char* string)
 {
-	int				i, numSorted;
 	gclient_t* cl;
+
 	#ifdef MISSIONPACK // bk001205
 	qboolean won = qtrue;
 	#endif
+
 	G_LogPrintf("Exit: %s\n", string);
 
 	level.intermissionQueued = level.time;
 
-	// this will keep the clients from playing any voice sounds
-	// that will get cut off when the queued intermission starts
+	// これにより、クライアントは音声を再生できなくなります
+	// キューに入れられた休憩が始まると、それは切断されます
 	trap_SetConfigstring(CS_INTERMISSION, "1");
 
-	// don't send more than 32 scores (FIXME?)
-	numSorted = level.numConnectedClients;
+	// 32を超えるスコアを送信しないでください (FIXME?)
+	int numSorted = level.numConnectedClients;
 	if (numSorted > 32)
 	{
 		numSorted = 32;
@@ -1269,10 +1220,8 @@ void LogExit(const char* string)
 					level.teamScores[TEAM_RED], level.teamScores[TEAM_BLUE]);
 	}
 
-	for (i = 0; i < numSorted; i++)
+	for (int i = 0; i < numSorted; i++)
 	{
-		int		ping;
-
 		cl = &level.clients[level.sortedClients[i]];
 
 		if (cl->sess.sessionTeam == TEAM_SPECTATOR)
@@ -1284,7 +1233,7 @@ void LogExit(const char* string)
 			continue;
 		}
 
-		ping = cl->ps.ping < 999 ? cl->ps.ping : 999;
+		int ping = cl->ps.ping < 999 ? cl->ps.ping : 999;
 
 		G_LogPrintf("score: %i  ping: %i  client: %i %s\n", cl->ps.persistant[PERS_SCORE], ping, level.sortedClients[i], cl->pers.netname);
 		#ifdef MISSIONPACK
@@ -1318,29 +1267,24 @@ void LogExit(const char* string)
 =================
 CheckIntermissionExit
 
-The level will stay at the intermission for a minimum of 5 seconds
-If all players wish to continue, the level will then exit.
-If one or more players have not acknowledged the continue, the game will
-wait 10 seconds before going on.
+レベルは最低5秒間休憩時間に留まります。すべてのプレイヤーが続行したい場合、レベルは終了します。
+1人以上のプレーヤーが続行を承認していない場合、ゲームは10秒待ってから続行します。
 =================
 */
 void CheckIntermissionExit(void)
 {
-	int			ready, notReady;
-	int			i;
-	gclient_t* cl;
-	int			readyMask;
-
 	if (g_gametype.integer == GT_SINGLE_PLAYER)
 	{
 		return;
 	}
 
-	// see which players are ready
-	ready = 0;
-	notReady = 0;
-	readyMask = 0;
-	for (i = 0; i < g_maxclients.integer; i++)
+	int ready = 0;
+	int notReady = 0;
+	gclient_t* cl;
+	int readyMask = 0;
+
+	// 準備ができているプレーヤーを確認する
+	for (int i = 0; i < g_maxclients.integer; i++)
 	{
 		cl = level.clients + i;
 		if (cl->pers.connected != CON_CONNECTED)
@@ -1366,9 +1310,8 @@ void CheckIntermissionExit(void)
 		}
 	}
 
-	// copy the readyMask to each player's stats so
-	// it can be displayed on the scoreboard
-	for (i = 0; i < g_maxclients.integer; i++)
+	//スコアボードに表示できるように、readyMaskを各プレーヤーの統計にコピーします
+	for (int i = 0; i < g_maxclients.integer; i++)
 	{
 		cl = level.clients + i;
 		if (cl->pers.connected != CON_CONNECTED)
@@ -1378,35 +1321,34 @@ void CheckIntermissionExit(void)
 		cl->ps.stats[STAT_CLIENTS_READY] = readyMask;
 	}
 
-	// never exit in less than five seconds
+	//5秒以内に終了しないでください
 	if (level.time < level.intermissiontime + 5000)
 	{
 		return;
 	}
 
-	// if nobody wants to go, clear timer
+	// 誰も行きたくない場合は、タイマーをクリアします
 	if (!ready)
 	{
 		level.readyToExit = qfalse;
 		return;
 	}
 
-	// if everyone wants to go, go now
+	// みんな行きたいなら今行く
 	if (!notReady)
 	{
 		ExitLevel();
 		return;
 	}
 
-	// the first person to ready starts the ten second timeout
+	// 準備ができた最初の人が10秒のタイムアウトを開始します
 	if (!level.readyToExit)
 	{
 		level.readyToExit = qtrue;
 		level.exitTime = level.time;
 	}
 
-	// if we have waited ten seconds since at least one player
-	// wanted to exit, go ahead
+	// 少なくとも1人のプレイヤーが退場を希望してから10秒待った場合は、先に進んでください
 	if (level.time < level.exitTime + 10000)
 	{
 		return;
@@ -1415,15 +1357,8 @@ void CheckIntermissionExit(void)
 	ExitLevel();
 }
 
-/*
-=============
-ScoreIsTied
-=============
-*/
 qboolean ScoreIsTied(void)
 {
-	int		a, b;
-
 	if (level.numPlayingClients < 2)
 	{
 		return qfalse;
@@ -1434,8 +1369,8 @@ qboolean ScoreIsTied(void)
 		return level.teamScores[TEAM_RED] == level.teamScores[TEAM_BLUE];
 	}
 
-	a = level.clients[level.sortedClients[0]].ps.persistant[PERS_SCORE];
-	b = level.clients[level.sortedClients[1]].ps.persistant[PERS_SCORE];
+	int a = level.clients[level.sortedClients[0]].ps.persistant[PERS_SCORE];
+	int b = level.clients[level.sortedClients[1]].ps.persistant[PERS_SCORE];
 
 	return a == b;
 }
@@ -1444,9 +1379,7 @@ qboolean ScoreIsTied(void)
 =================
 CheckExitRules
 
-There will be a delay between the time the exit is qualified for
-and the time everyone is moved to the intermission spot, so you
-can see the last frag.
+出口が適格となる時間と全員が休憩スポットに移動する時間の間に遅延があるため、最後の断片を見ることができます。
 =================
 */
 void CheckExitRules(void)
@@ -1574,13 +1507,13 @@ FUNCTIONS CALLED EVERY FRAME
 =============
 CheckTournament
 
-Once a frame, check for changes in tournement player state
+フレームになったら、トーナメントプレーヤーの状態の変化を確認します
 =============
 */
 void CheckTournament(void)
 {
-	// check because we run 3 game frames before calling Connect and/or ClientBegin
-	// for clients on a map_restart
+	// map_restartのクライアントに対してConnectやClientBeginを呼び出す前に、
+	// 3つのゲームフレームを実行するため、確認してください
 	if (level.numPlayingClients == 0)
 	{
 		return;
@@ -1589,13 +1522,13 @@ void CheckTournament(void)
 	if (g_gametype.integer == GT_TOURNAMENT)
 	{
 
-		// pull in a spectator if needed
+		// 必要に応じて観客を引き込む
 		if (level.numPlayingClients < 2)
 		{
 			AddTournamentPlayer();
 		}
 
-		// if we don't have two players, go back to "waiting for players"
+		// プレーヤーが2人いない場合は、「プレーヤーを待つ」に戻ります。
 		if (level.numPlayingClients != 2)
 		{
 			if (level.warmupTime != -1)
@@ -1612,26 +1545,26 @@ void CheckTournament(void)
 			return;
 		}
 
-		// if the warmup is changed at the console, restart it
+		// コンソールでウォームアップが変更された場合は、再起動します
 		if (g_warmup.modificationCount != level.warmupModificationCount)
 		{
 			level.warmupModificationCount = g_warmup.modificationCount;
 			level.warmupTime = -1;
 		}
 
-		// if all players have arrived, start the countdown
+		// すべてのプレイヤーが到着したら、カウントダウンを開始します
 		if (level.warmupTime < 0)
 		{
 			if (level.numPlayingClients == 2)
 			{
-				// fudge by -1 to account for extra delays
+				//余分な遅延を考慮して-1でファッジ
 				level.warmupTime = level.time + (g_warmup.integer - 1) * 1000;
 				trap_SetConfigstring(CS_WARMUP, va("%i", level.warmupTime));
 			}
 			return;
 		}
 
-		// if the warmup time has counted down, restart
+		// ウォームアップ時間がカウントダウンした場合は、再起動します
 		if (level.time > level.warmupTime)
 		{
 			level.warmupTime += 10000;
@@ -1643,8 +1576,8 @@ void CheckTournament(void)
 	}
 	else if (g_gametype.integer != GT_SINGLE_PLAYER && level.warmupTime != 0)
 	{
-		int		counts[TEAM_NUM_TEAMS];
-		qboolean	notEnough = qfalse;
+		int counts[TEAM_NUM_TEAMS];
+		qboolean notEnough = qfalse;
 
 		if (g_gametype.integer > GT_TEAM)
 		{
@@ -1669,7 +1602,7 @@ void CheckTournament(void)
 				trap_SetConfigstring(CS_WARMUP, va("%i", level.warmupTime));
 				G_LogPrintf("Warmup:\n");
 			}
-			return; // still waiting for team members
+			return; // まだチームメンバーを待っています
 		}
 
 		if (level.warmupTime == 0)
@@ -1677,23 +1610,23 @@ void CheckTournament(void)
 			return;
 		}
 
-		// if the warmup is changed at the console, restart it
+		//コンソールでウォームアップが変更された場合は、再起動します
 		if (g_warmup.modificationCount != level.warmupModificationCount)
 		{
 			level.warmupModificationCount = g_warmup.modificationCount;
 			level.warmupTime = -1;
 		}
 
-		// if all players have arrived, start the countdown
+		//すべてのプレイヤーが到着したら、カウントダウンを開始します
 		if (level.warmupTime < 0)
 		{
-			// fudge by -1 to account for extra delays
+			// 余分な遅延を考慮して-1でファッジ
 			level.warmupTime = level.time + (g_warmup.integer - 1) * 1000;
 			trap_SetConfigstring(CS_WARMUP, va("%i", level.warmupTime));
 			return;
 		}
 
-		// if the warmup time has counted down, restart
+		// ウォームアップ時間がカウントダウンした場合は、再起動します
 		if (level.time > level.warmupTime)
 		{
 			level.warmupTime += 10000;
@@ -1705,12 +1638,6 @@ void CheckTournament(void)
 	}
 }
 
-
-/*
-==================
-CheckVote
-==================
-*/
 void CheckVote(void)
 {
 	if (level.voteExecuteTime && level.voteExecuteTime < level.time)
@@ -1718,10 +1645,12 @@ void CheckVote(void)
 		level.voteExecuteTime = 0;
 		trap_SendConsoleCommand(EXEC_APPEND, va("%s\n", level.voteString));
 	}
+
 	if (!level.voteTime)
 	{
 		return;
 	}
+
 	if (level.time - level.voteTime >= VOTE_TIME)
 	{
 		trap_SendServerCommand(-1, "print \"Vote failed.\n\"");
@@ -1731,18 +1660,18 @@ void CheckVote(void)
 		// ATVI Q3 1.32 Patch #9, WNF
 		if (level.voteYes > level.numVotingClients / 2)
 		{
-			// execute the command, then remove the vote
+			// コマンドを実行してから、投票を削除します
 			trap_SendServerCommand(-1, "print \"Vote passed.\n\"");
 			level.voteExecuteTime = level.time + 3000;
 		}
 		else if (level.voteNo >= level.numVotingClients / 2)
 		{
-			// same behavior as a timeout
+			// タイムアウトと同じ動作
 			trap_SendServerCommand(-1, "print \"Vote failed.\n\"");
 		}
 		else
 		{
-			// still waiting for a majority
+			// まだ過半数を待っています
 			return;
 		}
 	}
@@ -1751,110 +1680,111 @@ void CheckVote(void)
 
 }
 
-/*
-==================
-PrintTeam
-==================
-*/
 void PrintTeam(int team, char* message)
 {
-	int i;
-
-	for (i = 0; i < level.maxclients; i++)
+	for (int i = 0; i < level.maxclients; i++)
 	{
 		if (level.clients[i].sess.sessionTeam != team)
+		{
 			continue;
+		}
 		trap_SendServerCommand(i, message);
 	}
 }
 
-/*
-==================
-SetLeader
-==================
-*/
 void SetLeader(int team, int client)
 {
-	int i;
-
 	if (level.clients[client].pers.connected == CON_DISCONNECTED)
 	{
 		PrintTeam(team, va("print \"%s is not connected\n\"", level.clients[client].pers.netname));
 		return;
 	}
+
 	if (level.clients[client].sess.sessionTeam != team)
 	{
 		PrintTeam(team, va("print \"%s is not on the team anymore\n\"", level.clients[client].pers.netname));
 		return;
 	}
-	for (i = 0; i < level.maxclients; i++)
+	
+	for (int i = 0; i < level.maxclients; i++)
 	{
 		if (level.clients[i].sess.sessionTeam != team)
+		{
 			continue;
+		}
 		if (level.clients[i].sess.teamLeader)
 		{
 			level.clients[i].sess.teamLeader = qfalse;
 			ClientUserinfoChanged(i);
 		}
 	}
+
 	level.clients[client].sess.teamLeader = qtrue;
 	ClientUserinfoChanged(client);
 	PrintTeam(team, va("print \"%s is the new team leader\n\"", level.clients[client].pers.netname));
 }
 
-/*
-==================
-CheckTeamLeader
-==================
-*/
 void CheckTeamLeader(int team)
 {
 	int i;
 
 	for (i = 0; i < level.maxclients; i++)
 	{
-		if (level.clients[i].sess.sessionTeam != team)
+		if (level.clients[i].sess.sessionTeam != team)//sessはSessionの略
+		{
 			continue;
-		if (level.clients[i].sess.teamLeader)
+		}
+		if (level.clients[i].sess.teamLeader)//チームリーダーがすでに設定されていたら、何もせずに関数を抜ける
+		{
 			break;
+		}
 	}
+
+	//上記の処理でチームリーターが設定されていなかった事がわかったら、以下の処理でリーダーを探し、設定する
 	if (i >= level.maxclients)
 	{
 		for (i = 0; i < level.maxclients; i++)
 		{
 			if (level.clients[i].sess.sessionTeam != team)
+			{
 				continue;
+			}
 			if (!(g_entities[i].r.svFlags & SVF_BOT))
 			{
 				level.clients[i].sess.teamLeader = qtrue;
 				break;
 			}
 		}
+
 		for (i = 0; i < level.maxclients; i++)
 		{
 			if (level.clients[i].sess.sessionTeam != team)
+			{
 				continue;
+			}
+
 			level.clients[i].sess.teamLeader = qtrue;
 			break;
 		}
 	}
 }
 
-/*
-==================
-CheckTeamVote
-==================
-*/
 void CheckTeamVote(int team)
 {
 	int cs_offset;
 
 	if (team == TEAM_RED)
+	{
 		cs_offset = 0;
+	}
 	else if (team == TEAM_BLUE)
+	{
 		cs_offset = 1;
+	}
 	else
+	{
 		return;
+	}
 
 	if (!level.teamVoteTime[cs_offset])
 	{
@@ -1868,12 +1798,12 @@ void CheckTeamVote(int team)
 	{
 		if (level.teamVoteYes[cs_offset] > level.numteamVotingClients[cs_offset] / 2)
 		{
-			// execute the command, then remove the vote
+			// コマンドを実行してから、投票を削除します
 			trap_SendServerCommand(-1, "print \"Team vote passed.\n\"");
 			//
 			if (!Q_strncmp("leader", level.teamVoteString[cs_offset], 6))
 			{
-				//set the team leader
+				//チームリーダーを設定する
 				SetLeader(team, atoi(level.teamVoteString[cs_offset] + 7));
 			}
 			else
@@ -1883,12 +1813,12 @@ void CheckTeamVote(int team)
 		}
 		else if (level.teamVoteNo[cs_offset] >= level.numteamVotingClients[cs_offset] / 2)
 		{
-			// same behavior as a timeout
+			// タイムアウトと同じ動作
 			trap_SendServerCommand(-1, "print \"Team vote failed.\n\"");
 		}
 		else
 		{
-			// still waiting for a majority
+			// まだ過半数を待っています
 			return;
 		}
 	}
@@ -1897,12 +1827,6 @@ void CheckTeamVote(int team)
 
 }
 
-
-/*
-==================
-CheckCvars
-==================
-*/
 void CheckCvars(void)
 {
 	static int lastMod = -1;
@@ -1925,7 +1849,7 @@ void CheckCvars(void)
 =============
 G_RunThink
 
-Runs thinking code for this frame if necessary
+必要に応じて、このフレームの思考コードを実行します
 =============
 */
 void G_RunThink(gentity_t* ent)
@@ -1954,17 +1878,17 @@ void G_RunThink(gentity_t* ent)
 ================
 G_RunFrame
 
-Advances the non-player objects in the world
+世界のノンプレイヤーオブジェクトを前進させます
 ================
 */
 void G_RunFrame(int levelTime)
 {
-	int			i;
 	gentity_t* ent;
-	int			msec;
-	int start, end;
 
-	// if we are waiting for the level to restart, do nothing
+	int start;//HACK:意味ない
+	int end;//HACK:意味ない
+
+	// レベルが再開するのを待っている場合は、何もしません
 	if (level.restarted)
 	{
 		return;
@@ -1973,24 +1897,24 @@ void G_RunFrame(int levelTime)
 	level.framenum++;
 	level.previousTime = level.time;
 	level.time = levelTime;
-	msec = level.time - level.previousTime;
+	int msec = level.time - level.previousTime;//HACK:msecは結局使ってない？
 
-	// get any cvar changes
+	// cvarの変更を取得します
 	G_UpdateCvars();
 
 	//
-	// go through all allocated objects
+	// 割り当てられたすべてのオブジェクトを確認します
 	//
 	start = trap_Milliseconds();
 	ent = &g_entities[0];
-	for (i = 0; i < level.num_entities; i++, ent++)
+	for (int i = 0; i < level.num_entities; i++, ent++)
 	{
 		if (!ent->inuse)
 		{
 			continue;
 		}
 
-		// clear events that are too old
+		// 古すぎるイベントをクリアする
 		if (level.time - ent->eventTime > EVENT_VALID_MSEC)
 		{
 			if (ent->s.event)
@@ -1999,26 +1923,26 @@ void G_RunFrame(int levelTime)
 				if (ent->client)
 				{
 					ent->client->ps.externalEvent = 0;
-					// predicted events should never be set to zero
+					// 予測されるイベントをゼロに設定しないでください
 					//ent->client->ps.events[0] = 0;
 					//ent->client->ps.events[1] = 0;
 				}
 			}
 			if (ent->freeAfterEvent)
 			{
-				// tempEntities or dropped items completely go away after their event
+				// tempEntitiesまたはドロップされたアイテムは、イベント後に完全に消えます
 				G_FreeEntity(ent);
 				continue;
 			}
 			else if (ent->unlinkAfterEvent)
 			{
-				// items that will respawn will hide themselves after their pickup event
+				// リスポーンするアイテムは、ピックアップイベント後に隠れます
 				ent->unlinkAfterEvent = qfalse;
 				trap_UnlinkEntity(ent);
 			}
 		}
 
-		// temporary entities don't think
+		// 一時的なエンティティは考えていません
 		if (ent->freeAfterEvent)
 		{
 			continue;
@@ -2058,9 +1982,9 @@ void G_RunFrame(int levelTime)
 	end = trap_Milliseconds();
 
 	start = trap_Milliseconds();
-	// perform final fixups on the players
+	// プレーヤーの最終修正を実行します
 	ent = &g_entities[0];
-	for (i = 0; i < level.maxclients; i++, ent++)
+	for (int i = 0; i < level.maxclients; i++, ent++)
 	{
 		if (ent->inuse)
 		{
@@ -2069,28 +1993,28 @@ void G_RunFrame(int levelTime)
 	}
 	end = trap_Milliseconds();
 
-	// see if it is time to do a tournement restart
+	// トーナメントを開始する時が来たかどうかを確認します
 	CheckTournament();
 
-	// see if it is time to end the level
+	// レベルを終了する時が来たかどうかを確認してください
 	CheckExitRules();
 
-	// update to team status?
+	// チームステータスに更新しますか？
 	CheckTeamStatus();
 
-	// cancel vote if timed out
+	// タイムアウトした場合は投票をキャンセルする
 	CheckVote();
 
-	// check team votes
+	// チームの投票を確認する
 	CheckTeamVote(TEAM_RED);
 	CheckTeamVote(TEAM_BLUE);
 
-	// for tracking changes
+	// 変更を追跡するため
 	CheckCvars();
 
 	if (g_listEntity.integer)
 	{
-		for (i = 0; i < MAX_GENTITIES; i++)
+		for (int i = 0; i < MAX_GENTITIES; i++)
 		{
 			G_Printf("%4i: %s\n", i, g_entities[i].classname);
 		}
