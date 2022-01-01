@@ -903,13 +903,15 @@ void BotInputToUserCommand(bot_input_t* bi, usercmd_t* ucmd, int delta_angles[3]
 	if (bi->actionflags & ACTION_GUARDBASE) ucmd->buttons |= BUTTON_GUARDBASE;
 	if (bi->actionflags & ACTION_PATROL) ucmd->buttons |= BUTTON_PATROL;
 	if (bi->actionflags & ACTION_FOLLOWME) ucmd->buttons |= BUTTON_FOLLOWME;
-	//
+
 	ucmd->weapon = bi->weapon;
+
 	//ビュー角度を設定します
 	//NOTE:ucmd-> angleは、デルタ角度のない角度です。
 	ucmd->angles[PITCH] = ANGLE2SHORT(bi->viewangles[PITCH]);
 	ucmd->angles[YAW] = ANGLE2SHORT(bi->viewangles[YAW]);
 	ucmd->angles[ROLL] = ANGLE2SHORT(bi->viewangles[ROLL]);
+
 	//デルタ角度を引く
 	for (int j = 0; j < 3; j++)
 	{
@@ -923,10 +925,11 @@ void BotInputToUserCommand(bot_input_t* bi, usercmd_t* ucmd, int delta_angles[3]
 		*/
 		ucmd->angles[j] = temp;
 	}
+
 	//NOTE: 動きは実際の視野角に相対的です
 	//水平方向の前方と右のベクトルを取得します
 	//範囲[-180、180]のピッチを取得します
-	if (bi->dir[2])
+	if (bi->dir[2])//マイナスかプラスかを見ている
 	{
 		angles[PITCH] = bi->viewangles[PITCH];
 	}
@@ -934,15 +937,19 @@ void BotInputToUserCommand(bot_input_t* bi, usercmd_t* ucmd, int delta_angles[3]
 	{
 		angles[PITCH] = 0;
 	}
+
 	angles[YAW] = bi->viewangles[YAW];
 	angles[ROLL] = 0;
 	AngleVectors(angles, forward, right, NULL);
+
 	//ボットの入力速度は[0、400]の範囲です
 	bi->speed = bi->speed * 127 / 400;
+
 	//ビューに依存しない動きを設定する
 	ucmd->forwardmove = DotProduct(forward, bi->dir) * bi->speed;
 	ucmd->rightmove = DotProduct(right, bi->dir) * bi->speed;
 	ucmd->upmove = abs(forward[2]) * bi->dir[2] * bi->speed;
+
 	//通常のキーボードの動き
 	if (bi->actionflags & ACTION_MOVEFORWARD)
 	{
@@ -960,6 +967,7 @@ void BotInputToUserCommand(bot_input_t* bi, usercmd_t* ucmd, int delta_angles[3]
 	{
 		ucmd->rightmove += 127;
 	}
+
 	//ジャンプ/移動
 	if (bi->actionflags & ACTION_JUMP)
 	{
@@ -981,17 +989,24 @@ void BotUpdateInput(bot_state_t* bs, int time, int elapsed_time)
 	{
 		bs->viewangles[j] = AngleMod(bs->viewangles[j] + SHORT2ANGLE(bs->cur_ps.delta_angles[j]));
 	}
+
 	//ボットの視野角を変更する
 	BotChangeViewAngles(bs, (float)elapsed_time / 1000);
 	//ボット入力を取得する
 	trap_EA_GetInput(bs->client, (float)time / 1000, &bi);
+
 	//リスポーンハック
 	if (bi.actionflags & ACTION_RESPAWN)
 	{
-		if (bs->lastucmd.buttons & BUTTON_ATTACK) bi.actionflags &= ~(ACTION_RESPAWN | ACTION_ATTACK);
+		if (bs->lastucmd.buttons & BUTTON_ATTACK)
+		{
+			bi.actionflags &= ~(ACTION_RESPAWN | ACTION_ATTACK);
+		}
 	}
-	//ボット入力をusercmdに変換します
+
+	//ボット入力をユーザーコマンドに変換します
 	BotInputToUserCommand(&bi, &bs->lastucmd, bs->cur_ps.delta_angles, time);
+
 	//デルタ角度を引く
 	for (int j = 0; j < 3; j++)
 	{
@@ -1509,10 +1524,12 @@ int BotAIStartFrame(int time)
 			{
 				continue;
 			}
+
 			if (g_entities[i].client->pers.connected != CON_CONNECTED)
 			{
 				continue;
 			}
+
 			botstates[i]->lastucmd.forwardmove = 0;
 			botstates[i]->lastucmd.rightmove = 0;
 			botstates[i]->lastucmd.upmove = 0;
@@ -1533,13 +1550,16 @@ int BotAIStartFrame(int time)
 		trap_BotLibVarSet("saveroutingcache", "1");
 		trap_Cvar_Set("bot_saveroutingcache", "0");
 	}
+
 	//ボットの異種交配がアクティブになっているかどうかを確認します
 	BotInterbreeding();
+
 	//ボットの思考時間を制限する
 	if (bot_thinktime.integer > 200)
 	{
 		trap_Cvar_Set("bot_thinktime", "200");
 	}
+
 	//ボットが時間が変更されたと考えた場合は、ボットのスケジュールを変更する必要があります
 	if (bot_thinktime.integer != lastbotthink_time)
 	{
@@ -1552,8 +1572,14 @@ int BotAIStartFrame(int time)
 
 	botlib_residual += elapsed_time;
 
-	if (elapsed_time > bot_thinktime.integer) thinktime = elapsed_time;
-	else thinktime = bot_thinktime.integer;
+	if (elapsed_time > bot_thinktime.integer)
+	{
+		thinktime = elapsed_time;
+	}
+	else
+	{
+		thinktime = bot_thinktime.integer;
+	}
 
 	// ボットライブラリを更新する
 	if (botlib_residual >= thinktime)
@@ -1562,7 +1588,10 @@ int BotAIStartFrame(int time)
 
 		trap_BotLibStartFrame((float)time / 1000);
 
-		if (!trap_AAS_Initialized()) return qfalse;
+		if (!trap_AAS_Initialized())
+		{
+			return qfalse;
+		}
 
 		//botlibのエンティティを更新します
 		for (int i = 0; i < MAX_GENTITIES; i++)
@@ -1583,18 +1612,21 @@ int BotAIStartFrame(int time)
 				trap_BotLibUpdateEntity(i, NULL);
 				continue;
 			}
+
 			//ミサイルを更新しないでください
 			if (ent->s.eType == ET_MISSILE && ent->s.weapon != WP_GRAPPLING_HOOK)
 			{
 				trap_BotLibUpdateEntity(i, NULL);
 				continue;
 			}
+
 			//イベントのみのエンティティを更新しない
 			if (ent->s.eType > ET_EVENTS)
 			{
 				trap_BotLibUpdateEntity(i, NULL);
 				continue;
 			}
+
 			//ミッションパック？
 			#ifdef MISSIONPACK
 			// never link prox mine triggers
@@ -1611,6 +1643,7 @@ int BotAIStartFrame(int time)
 			memset(&state, 0, sizeof(bot_entitystate_t));
 
 			VectorCopy(ent->r.currentOrigin, state.origin);
+
 			if (i < MAX_CLIENTS)
 			{
 				VectorCopy(ent->s.apos.trBase, state.angles);
@@ -1624,8 +1657,16 @@ int BotAIStartFrame(int time)
 			VectorCopy(ent->r.maxs, state.maxs);
 			state.type = ent->s.eType;
 			state.flags = ent->s.eFlags;
-			if (ent->r.bmodel) state.solid = SOLID_BSP;
-			else state.solid = SOLID_BBOX;
+
+			if (ent->r.bmodel)
+			{
+				state.solid = SOLID_BSP;
+			}
+			else
+			{
+				state.solid = SOLID_BBOX;
+			}
+
 			state.groundent = ent->s.groundEntityNum;
 			state.modelindex = ent->s.modelindex;
 			state.modelindex2 = ent->s.modelindex2;
@@ -1659,7 +1700,10 @@ int BotAIStartFrame(int time)
 		{
 			botstates[i]->botthink_residual -= thinktime;
 
-			if (!trap_AAS_Initialized()) return qfalse;
+			if (!trap_AAS_Initialized())
+			{
+				return qfalse;
+			}
 
 			if (g_entities[i].client->pers.connected == CON_CONNECTED)
 			{
@@ -1791,7 +1835,6 @@ int BotAISetup(int restart)
 
 int BotAIShutdown(int restart)
 {
-
 	//トーナメントのためにゲームが再開された場合
 	if (restart)
 	{

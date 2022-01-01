@@ -1162,8 +1162,11 @@ bot_moveresult_t BotFinishTravel_Walk(bot_movestate_t* ms, aas_reachability_t* r
 	hordir[1] = reach->end[1] - ms->origin[1];
 	hordir[2] = 0;
 	dist = VectorNormalize(hordir);
-	//
-	if (dist > 100) dist = 100;
+	
+	if (dist > 100)
+	{
+		dist = 100;
+	}
 	speed = 400 - (400 - 3 * dist);
 	EA_Move(ms->client, hordir, speed);
 	VectorCopy(hordir, result.movedir);
@@ -1998,15 +2001,16 @@ bot_moveresult_t BotFinishTravel_FuncBobbing(bot_movestate_t* ms, aas_reachabili
 //2壁に引っ掛けられた組みつき
 int GrappleState(bot_movestate_t* ms, aas_reachability_t* reach)
 {
-	int i;
 	aas_entityinfo_t entinfo;
 
 	//グラップルフックが引っ張られている場合
 	if (ms->moveflags & MFL_GRAPPLEPULL)
+	{
 		return 2;
+	}
 
 	//目に見えるグラップルミサイルエンティティまたは目に見えるグラップルエンティティを確認します
-	for (i = AAS_NextEntity(0); i; i = AAS_NextEntity(i))
+	for (int i = AAS_NextEntity(0); i; i = AAS_NextEntity(i))
 	{
 		if (AAS_EntityType(i) == (int)entitytypemissile->value)
 		{
