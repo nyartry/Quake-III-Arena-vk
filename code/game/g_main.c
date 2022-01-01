@@ -380,11 +380,10 @@ void G_RegisterCvars(void)
 
 void G_UpdateCvars(void)
 {
-	int			i;
-	cvarTable_t* cv;
+	cvarTable_t* cv = gameCvarTable;
 	qboolean remapped = qfalse;
 
-	for (i = 0, cv = gameCvarTable; i < gameCvarTableSize; i++, cv++)
+	for (int i = 0; i < gameCvarTableSize; i++, cv++)
 	{
 		if (cv->vmCvar)
 		{
@@ -416,8 +415,6 @@ void G_UpdateCvars(void)
 
 void G_InitGame(int levelTime, int randomSeed, int restart)
 {
-	int					i;
-
 	G_Printf("------- Game Initialization -------\n");
 	G_Printf("gamename: %s\n", GAMEVERSION);
 	G_Printf("gamedate: %s\n", __DATE__);
@@ -430,7 +427,7 @@ void G_InitGame(int levelTime, int randomSeed, int restart)
 
 	G_InitMemory();
 
-	// set some level globals
+	// いくつかのレベルのグローバルを設定する
 	memset(&level, 0, sizeof(level));
 	level.time = levelTime;
 	level.startTime = levelTime;
@@ -453,7 +450,7 @@ void G_InitGame(int levelTime, int randomSeed, int restart)
 		}
 		else
 		{
-			char	serverinfo[MAX_INFO_STRING];
+			char serverinfo[MAX_INFO_STRING];
 
 			trap_GetServerinfo(serverinfo, sizeof(serverinfo));
 
@@ -468,42 +465,41 @@ void G_InitGame(int levelTime, int randomSeed, int restart)
 
 	G_InitWorldSession();
 
-	// initialize all entities for this game
+	// このゲームのすべてのエンティティを初期化します
 	memset(g_entities, 0, MAX_GENTITIES * sizeof(g_entities[0]));
 	level.gentities = g_entities;
 
-	// initialize all clients for this game
+	// このゲームのすべてのクライアントを初期化します
 	level.maxclients = g_maxclients.integer;
 	memset(g_clients, 0, MAX_CLIENTS * sizeof(g_clients[0]));
 	level.clients = g_clients;
 
-	// set client fields on player ents
-	for (i = 0; i < level.maxclients; i++)
+	// プレーヤーのエントにクライアントフィールドを設定する
+	for (int i = 0; i < level.maxclients; i++)
 	{
 		g_entities[i].client = level.clients + i;
 	}
 
-	// always leave room for the max number of clients,
-	// even if they aren't all used, so numbers inside that
-	// range are NEVER anything but clients
+	// すべてが使用されていない場合でも、常に最大数のクライアント用のスペースを残してください。
+	// そのため、その範囲内の数はクライアント以外にはなりません。
 	level.num_entities = MAX_CLIENTS;
 
-	// let the server system know where the entites are
+	// エンティティがどこにあるかをサーバーシステムに知らせます
 	trap_LocateGameData(level.gentities, level.num_entities, sizeof(gentity_t),
 						&level.clients[0].ps, sizeof(level.clients[0]));
 
-	// reserve some spots for dead player bodies
+	// 死んだプレイヤーの体のためにいくつかの場所を予約する
 	InitBodyQue();
 
 	ClearRegisteredItems();
 
-	// parse the key/value pairs and spawn gentities
+	// キー/値ペアを解析し、gentitiesを生成します
 	G_SpawnEntitiesFromString();
 
-	// general initialization
+	// 一般的な初期化
 	G_FindTeams();
 
-	// make sure we have flags for CTF, etc
+	// CTFなどのフラグがあることを確認してください
 	if (g_gametype.integer >= GT_TEAM)
 	{
 		G_CheckTeamItems();
@@ -526,11 +522,8 @@ void G_InitGame(int levelTime, int randomSeed, int restart)
 		BotAILoadMap(restart);
 		G_InitBots(restart);
 	}
-
 	G_RemapTeamShaders();
-
 }
-
 
 void G_ShutdownGame(int restart)
 {
@@ -552,16 +545,14 @@ void G_ShutdownGame(int restart)
 	}
 }
 
-
-
 //===================================================================
 
 #ifndef GAME_HARD_LINKED
 //これはここだけなので、q_shared.cとbg_*.cの関数はリンクできます
 void QDECL Com_Error(int level, const char* error, ...)
 {
-	va_list		argptr;
-	char		text[1024];
+	va_list argptr;
+	char text[1024];
 
 	va_start(argptr, error);
 	vsprintf(text, error, argptr);
@@ -572,8 +563,8 @@ void QDECL Com_Error(int level, const char* error, ...)
 
 void QDECL Com_Printf(const char* msg, ...)
 {
-	va_list		argptr;
-	char		text[1024];
+	va_list argptr;
+	char text[1024];
 
 	va_start(argptr, msg);
 	vsprintf(text, msg, argptr);
@@ -601,26 +592,22 @@ AddTournamentPlayer
 */
 void AddTournamentPlayer(void)
 {
-	int			i;
-	gclient_t* client;
-	gclient_t* nextInLine;
-
 	if (level.numPlayingClients >= 2)
 	{
 		return;
 	}
 
-	// never change during intermission
+	// 休憩中に変更しないでください
 	if (level.intermissiontime)
 	{
 		return;
 	}
 
-	nextInLine = NULL;
+	gclient_t* nextInLine = NULL;
 
-	for (i = 0; i < level.maxclients; i++)
+	for (int i = 0; i < level.maxclients; i++)
 	{
-		client = &level.clients[i];
+		gclient_t*  client = &level.clients[i];
 		if (client->pers.connected != CON_CONNECTED)
 		{
 			continue;
@@ -629,7 +616,7 @@ void AddTournamentPlayer(void)
 		{
 			continue;
 		}
-		// never select the dedicated follow or scoreboard clients
+		// 専用のフォローまたはスコアボードクライアントを選択しないでください
 		if (client->sess.spectatorState == SPECTATOR_SCOREBOARD ||
 			client->sess.spectatorClient < 0)
 		{
@@ -649,7 +636,7 @@ void AddTournamentPlayer(void)
 
 	level.warmupTime = -1;
 
-	// set them to free-for-all team
+	//彼らを飛び入り自由（free-for-all）のチームに設定する
 	SetTeam(&g_entities[nextInLine - level.clients], "f");
 }
 
@@ -662,47 +649,43 @@ RemoveTournamentLoser
 */
 void RemoveTournamentLoser(void)
 {
-	int			clientNum;
-
 	if (level.numPlayingClients != 2)
 	{
 		return;
 	}
 
-	clientNum = level.sortedClients[1];
+	int clientNum = level.sortedClients[1];
 
 	if (level.clients[clientNum].pers.connected != CON_CONNECTED)
 	{
 		return;
 	}
 
-	// make them a spectator
+	// 彼らを観客にする
 	SetTeam(&g_entities[clientNum], "s");
 }
 
 void RemoveTournamentWinner(void)
 {
-	int			clientNum;
-
 	if (level.numPlayingClients != 2)
 	{
 		return;
 	}
 
-	clientNum = level.sortedClients[0];
+	int	clientNum = level.sortedClients[0];
 
 	if (level.clients[clientNum].pers.connected != CON_CONNECTED)
 	{
 		return;
 	}
 
-	// make them a spectator
+	// 彼らを観客にする
 	SetTeam(&g_entities[clientNum], "s");
 }
 
 void AdjustTournamentScores(void)
 {
-	int			clientNum;
+	int clientNum;
 
 	clientNum = level.sortedClients[0];
 	if (level.clients[clientNum].pers.connected == CON_CONNECTED)
@@ -722,33 +705,32 @@ void AdjustTournamentScores(void)
 
 int QDECL SortRanks(const void* a, const void* b)
 {
-	gclient_t* ca, * cb;
+	gclient_t* ca = &level.clients[*(int*)a];
+	gclient_t* cb = &level.clients[*(int*)b];
 
-	ca = &level.clients[*(int*)a];
-	cb = &level.clients[*(int*)b];
-
-	// sort special clients last
+	// 特別なクライアントを最後に並べ替える
 	if (ca->sess.spectatorState == SPECTATOR_SCOREBOARD || ca->sess.spectatorClient < 0)
 	{
 		return 1;
 	}
+
 	if (cb->sess.spectatorState == SPECTATOR_SCOREBOARD || cb->sess.spectatorClient < 0)
 	{
 		return -1;
 	}
 
-	// then connecting clients
+	// 次にクライアントを接続します
 	if (ca->pers.connected == CON_CONNECTING)
 	{
 		return 1;
 	}
+
 	if (cb->pers.connected == CON_CONNECTING)
 	{
 		return -1;
 	}
 
-
-	// then spectators
+	// その後、観客
 	if (ca->sess.sessionTeam == TEAM_SPECTATOR && cb->sess.sessionTeam == TEAM_SPECTATOR)
 	{
 		if (ca->sess.spectatorTime < cb->sess.spectatorTime)
@@ -770,14 +752,12 @@ int QDECL SortRanks(const void* a, const void* b)
 		return -1;
 	}
 
-	// then sort by score
-	if (ca->ps.persistant[PERS_SCORE]
-	> cb->ps.persistant[PERS_SCORE])
+	// 次にスコアで並べ替えます
+	if (ca->ps.persistant[PERS_SCORE] > cb->ps.persistant[PERS_SCORE])
 	{
 		return -1;
 	}
-	if (ca->ps.persistant[PERS_SCORE]
-		< cb->ps.persistant[PERS_SCORE])
+	if (ca->ps.persistant[PERS_SCORE] < cb->ps.persistant[PERS_SCORE])
 	{
 		return 1;
 	}
@@ -794,10 +774,6 @@ CalculateRanks
 */
 void CalculateRanks(void)
 {
-	int		i;
-	int		rank;
-	int		score;
-	int		newScore;
 	gclient_t* cl;
 
 	level.follow1 = -1;
@@ -806,11 +782,13 @@ void CalculateRanks(void)
 	level.numNonSpectatorClients = 0;
 	level.numPlayingClients = 0;
 	level.numVotingClients = 0;		// don't count bots
-	for (i = 0; i < TEAM_NUM_TEAMS; i++)
+
+	for (int i = 0; i < TEAM_NUM_TEAMS; i++)
 	{
 		level.numteamVotingClients[i] = 0;
 	}
-	for (i = 0; i < level.maxclients; i++)
+
+	for (int i = 0; i < level.maxclients; i++)
 	{
 		if (level.clients[i].pers.connected != CON_DISCONNECTED)
 		{
@@ -849,11 +827,11 @@ void CalculateRanks(void)
 	qsort(level.sortedClients, level.numConnectedClients,
 		  sizeof(level.sortedClients[0]), SortRanks);
 
-	// set the rank value for all clients that are connected and not spectators
+	// 観客ではなく、接続されているすべてのクライアントのランク値を設定します
 	if (g_gametype.integer >= GT_TEAM)
 	{
-		// in team games, rank is just the order of the teams, 0=red, 1=blue, 2=tied
-		for (i = 0; i < level.numConnectedClients; i++)
+		// チームゲームでは、ランクはチームの順序にすぎません。0=赤、1 =青、2 =結ばれています
+		for (int i = 0; i < level.numConnectedClients; i++)
 		{
 			cl = &level.clients[level.sortedClients[i]];
 			if (level.teamScores[TEAM_RED] == level.teamScores[TEAM_BLUE])
@@ -872,21 +850,21 @@ void CalculateRanks(void)
 	}
 	else
 	{
-		rank = -1;
-		score = 0;
-		for (i = 0; i < level.numPlayingClients; i++)
+		int rank = -1;
+		int score = 0;
+		for (int i = 0; i < level.numPlayingClients; i++)
 		{
 			cl = &level.clients[level.sortedClients[i]];
-			newScore = cl->ps.persistant[PERS_SCORE];
+			int newScore = cl->ps.persistant[PERS_SCORE];
 			if (i == 0 || newScore != score)
 			{
 				rank = i;
-				// assume we aren't tied until the next client is checked
+				// 次のクライアントがチェックされるまで、私たちは縛られていないと仮定します
 				level.clients[level.sortedClients[i]].ps.persistant[PERS_RANK] = rank;
 			}
 			else
 			{
-				// we are tied with the previous client
+				// 私たちは前のクライアントと結ばれています
 				level.clients[level.sortedClients[i - 1]].ps.persistant[PERS_RANK] = rank | RANK_TIED_FLAG;
 				level.clients[level.sortedClients[i]].ps.persistant[PERS_RANK] = rank | RANK_TIED_FLAG;
 			}
@@ -898,7 +876,7 @@ void CalculateRanks(void)
 		}
 	}
 
-	// set the CS_SCORES1/2 configstrings, which will be visible to everyone
+	// CS_SCORES1 / 2configstringsを設定します。これはすべての人に表示されます
 	if (g_gametype.integer >= GT_TEAM)
 	{
 		trap_SetConfigstring(CS_SCORES1, va("%i", level.teamScores[TEAM_RED]));
@@ -923,16 +901,15 @@ void CalculateRanks(void)
 		}
 	}
 
-	// see if it is time to end the level
+	// レベルを終了する時が来たかどうかを確認してください
 	CheckExitRules();
 
-	// if we are at the intermission, send the new info to everyone
+	// 休憩中の場合は、新しい情報を全員に送信してください
 	if (level.intermissiontime)
 	{
 		SendScoreboardMessageToAllClients();
 	}
 }
-
 
 /*
 ========================================================================
@@ -951,9 +928,7 @@ BeginIntermission時、およびチームの出入り/強制変更によりラ�
 */
 void SendScoreboardMessageToAllClients(void)
 {
-	int		i;
-
-	for (i = 0; i < level.maxclients; i++)
+	for (int i = 0; i < level.maxclients; i++)
 	{
 		if (level.clients[i].pers.connected == CON_CONNECTED)
 		{
@@ -972,19 +947,19 @@ MoveClientToIntermission
 */
 void MoveClientToIntermission(gentity_t* ent)
 {
-	// take out of follow mode if needed
+	// 必要に応じてフォローモードを終了します
 	if (ent->client->sess.spectatorState == SPECTATOR_FOLLOW)
 	{
 		StopFollowing(ent);
 	}
 
-	// move to the spot
+	// その場に移動する
 	VectorCopy(level.intermission_origin, ent->s.origin);
 	VectorCopy(level.intermission_origin, ent->client->ps.origin);
 	VectorCopy(level.intermission_angle, ent->client->ps.viewangles);
 	ent->client->ps.pm_type = PM_INTERMISSION;
 
-	// clean up powerup info
+	// パワーアップ情報をクリーンアップ
 	memset(ent->client->ps.powerups, 0, sizeof(ent->client->ps.powerups));
 
 	ent->client->ps.eFlags = 0;
@@ -1082,7 +1057,6 @@ void BeginIntermission(void)
 
 	// 現在のスコアをすべてのクライアントに送信します
 	SendScoreboardMessageToAllClients();
-
 }
 
 /*
