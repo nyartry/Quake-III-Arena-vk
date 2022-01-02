@@ -31,57 +31,57 @@ typedef struct
 	char* cvarName;
 	char* defaultString;
 	int			cvarFlags;
-	int			modificationCount;  // for tracking changes
-	qboolean	trackChange;	    // track this variable, and announce if changed
-	qboolean teamShader;        // track and if changed, update shader state
+	int			modificationCount;  // 変更を追跡するため
+	qboolean	trackChange;	    // この変数を追跡し、変更された場合はアナウンスします
+	qboolean teamShader;        // 追跡し、変更された場合は、シェーダーの状態を更新します
 } cvarTable_t;
 
-gentity_t		g_entities[MAX_GENTITIES];
-gclient_t		g_clients[MAX_CLIENTS];
+gentity_t g_entities[MAX_GENTITIES];
+gclient_t g_clients[MAX_CLIENTS];
 
-vmCvar_t	g_gametype;
-vmCvar_t	g_dmflags;
-vmCvar_t	g_fraglimit;
-vmCvar_t	g_timelimit;
-vmCvar_t	g_capturelimit;
-vmCvar_t	g_friendlyFire;
-vmCvar_t	g_password;
-vmCvar_t	g_needpass;
-vmCvar_t	g_maxclients;
-vmCvar_t	g_maxGameClients;
-vmCvar_t	g_dedicated;
-vmCvar_t	g_speed;
-vmCvar_t	g_gravity;
-vmCvar_t	g_cheats;
-vmCvar_t	g_knockback;
-vmCvar_t	g_quadfactor;
-vmCvar_t	g_forcerespawn;
-vmCvar_t	g_inactivity;
-vmCvar_t	g_debugMove;
-vmCvar_t	g_debugDamage;
-vmCvar_t	g_debugAlloc;
-vmCvar_t	g_weaponRespawn;
-vmCvar_t	g_weaponTeamRespawn;
-vmCvar_t	g_motd;
-vmCvar_t	g_synchronousClients;
-vmCvar_t	g_warmup;
-vmCvar_t	g_doWarmup;
-vmCvar_t	g_restarted;
-vmCvar_t	g_log;
-vmCvar_t	g_logSync;
-vmCvar_t	g_blood;
-vmCvar_t	g_podiumDist;
-vmCvar_t	g_podiumDrop;
-vmCvar_t	g_allowVote;
-vmCvar_t	g_teamAutoJoin;
-vmCvar_t	g_teamForceBalance;
-vmCvar_t	g_banIPs;
-vmCvar_t	g_filterBan;
-vmCvar_t	g_smoothClients;
-vmCvar_t	pmove_fixed;
-vmCvar_t	pmove_msec;
-vmCvar_t	g_rankings;
-vmCvar_t	g_listEntity;
+vmCvar_t g_gametype;
+vmCvar_t g_dmflags;
+vmCvar_t g_fraglimit;
+vmCvar_t g_timelimit;
+vmCvar_t g_capturelimit;
+vmCvar_t g_friendlyFire;
+vmCvar_t g_password;
+vmCvar_t g_needpass;
+vmCvar_t g_maxclients;
+vmCvar_t g_maxGameClients;
+vmCvar_t g_dedicated;
+vmCvar_t g_speed;
+vmCvar_t g_gravity;
+vmCvar_t g_cheats;
+vmCvar_t g_knockback;
+vmCvar_t g_quadfactor;
+vmCvar_t g_forcerespawn;
+vmCvar_t g_inactivity;
+vmCvar_t g_debugMove;
+vmCvar_t g_debugDamage;
+vmCvar_t g_debugAlloc;
+vmCvar_t g_weaponRespawn;
+vmCvar_t g_weaponTeamRespawn;
+vmCvar_t g_motd;
+vmCvar_t g_synchronousClients;
+vmCvar_t g_warmup;
+vmCvar_t g_doWarmup;
+vmCvar_t g_restarted;
+vmCvar_t g_log;
+vmCvar_t g_logSync;
+vmCvar_t g_blood;
+vmCvar_t g_podiumDist;
+vmCvar_t g_podiumDrop;
+vmCvar_t g_allowVote;
+vmCvar_t g_teamAutoJoin;
+vmCvar_t g_teamForceBalance;
+vmCvar_t g_banIPs;
+vmCvar_t g_filterBan;
+vmCvar_t g_smoothClients;
+vmCvar_t pmove_fixed;
+vmCvar_t pmove_msec;
+vmCvar_t g_rankings;
+vmCvar_t g_listEntity;
 
 #ifdef MISSIONPACK
 vmCvar_t	g_obeliskHealth;
@@ -97,9 +97,10 @@ vmCvar_t	g_enableBreath;
 vmCvar_t	g_proxMineTimeout;
 #endif
 
-// bk001129 - made static to avoid aliasing
-static cvarTable_t		gameCvarTable[] = {
-	// don't override the cheat state set by the system
+// bk001129 - エイリアシングを回避するために静的にしました
+static cvarTable_t gameCvarTable[] = 
+{
+	// システムによって設定されたチート状態を上書きしないでください
 	{ &g_cheats, "sv_cheats", "", 0, 0, qfalse },
 
 	// noset vars
@@ -108,13 +109,13 @@ static cvarTable_t		gameCvarTable[] = {
 	{ &g_restarted, "g_restarted", "0", CVAR_ROM, 0, qfalse  },
 	{ NULL, "sv_mapname", "", CVAR_SERVERINFO | CVAR_ROM, 0, qfalse  },
 
-	// latched vars
+	// ラッチされた変数
 	{ &g_gametype, "g_gametype", "0", CVAR_SERVERINFO | CVAR_USERINFO | CVAR_LATCH, 0, qfalse  },
 
 	{ &g_maxclients, "sv_maxclients", "8", CVAR_SERVERINFO | CVAR_LATCH | CVAR_ARCHIVE, 0, qfalse  },
 	{ &g_maxGameClients, "g_maxGameClients", "0", CVAR_SERVERINFO | CVAR_LATCH | CVAR_ARCHIVE, 0, qfalse  },
 
-	// change anytime vars
+	// いつでも変数を変更する
 	{ &g_dmflags, "dmflags", "0", CVAR_SERVERINFO | CVAR_ARCHIVE, 0, qtrue  },
 	{ &g_fraglimit, "fraglimit", "20", CVAR_SERVERINFO | CVAR_ARCHIVE | CVAR_NORESTART, 0, qtrue },
 	{ &g_timelimit, "timelimit", "0", CVAR_SERVERINFO | CVAR_ARCHIVE | CVAR_NORESTART, 0, qtrue },
@@ -176,6 +177,7 @@ static cvarTable_t		gameCvarTable[] = {
 	{ &g_enableBreath, "g_enableBreath", "0", CVAR_SERVERINFO, 0, qtrue, qfalse },
 	{ &g_proxMineTimeout, "g_proxMineTimeout", "20000", 0, 0, qfalse },
 #endif
+
 	{ &g_smoothClients, "g_smoothClients", "1", 0, 0, qfalse},
 	{ &pmove_fixed, "pmove_fixed", "0", CVAR_SYSTEMINFO, 0, qfalse},
 	{ &pmove_msec, "pmove_msec", "8", CVAR_SYSTEMINFO, 0, qfalse},
@@ -184,15 +186,13 @@ static cvarTable_t		gameCvarTable[] = {
 
 };
 
-// bk001129 - made static to avoid aliasing
+// bk001129 - エイリアシングを回避するために静的にしました
 static int gameCvarTableSize = sizeof(gameCvarTable) / sizeof(gameCvarTable[0]);
-
 
 void G_InitGame(int levelTime, int randomSeed, int restart);
 void G_RunFrame(int levelTime);
 void G_ShutdownGame(int restart);
 void CheckExitRules(void);
-
 
 /*
 ================
@@ -235,7 +235,7 @@ int vmMain(int command, int arg0, int arg1, int arg2, int arg3, int arg4, int ar
 		case GAME_CONSOLE_COMMAND:
 			return ConsoleCommand();
 		case BOTAI_START_FRAME:
-			return BotAIStartFrame(arg0);
+			return BotAIStartFrame(arg0);//敵AIの更新処理
 	}
 
 	return -1;
@@ -343,19 +343,19 @@ void G_RemapTeamShaders()
 	#endif
 }
 
-
 void G_RegisterCvars(void)
 {
-	int			i;
-	cvarTable_t* cv;
+	cvarTable_t* cv = gameCvarTable;
 	qboolean remapped = qfalse;
 
-	for (i = 0, cv = gameCvarTable; i < gameCvarTableSize; i++, cv++)
+	for (int i = 0; i < gameCvarTableSize; i++, cv++)
 	{
 		trap_Cvar_Register(cv->vmCvar, cv->cvarName,
 						   cv->defaultString, cv->cvarFlags);
 		if (cv->vmCvar)
+		{
 			cv->modificationCount = cv->vmCvar->modificationCount;
+		}
 
 		if (cv->teamShader)
 		{
@@ -368,7 +368,7 @@ void G_RegisterCvars(void)
 		G_RemapTeamShaders();
 	}
 
-	// check some things
+	// いくつか確認してください
 	if (g_gametype.integer < 0 || g_gametype.integer >= GT_MAX_GAME_TYPE)
 	{
 		G_Printf("g_gametype %i is out of range, defaulting to 0\n", g_gametype.integer);
@@ -536,7 +536,7 @@ void G_ShutdownGame(int restart)
 		trap_FS_FCloseFile(level.logFile);
 	}
 
-	// write all the client session data so we can get it back
+	// すべてのクライアントセッションデータを書き込んで、元に戻せるようにします
 	G_WriteSessionData();
 
 	if (trap_Cvar_VariableIntegerValue("bot_enable"))
@@ -781,7 +781,7 @@ void CalculateRanks(void)
 	level.numConnectedClients = 0;
 	level.numNonSpectatorClients = 0;
 	level.numPlayingClients = 0;
-	level.numVotingClients = 0;		// don't count bots
+	level.numVotingClients = 0;		// ボットを数えないでください
 
 	for (int i = 0; i < TEAM_NUM_TEAMS; i++)
 	{
@@ -1233,7 +1233,6 @@ void LogExit(const char* string)
 	}
 	#endif
 
-
 }
 
 
@@ -1254,13 +1253,12 @@ void CheckIntermissionExit(void)
 
 	int ready = 0;
 	int notReady = 0;
-	gclient_t* cl;
 	int readyMask = 0;
 
 	// 準備ができているプレーヤーを確認する
 	for (int i = 0; i < g_maxclients.integer; i++)
 	{
-		cl = level.clients + i;
+		gclient_t* cl = level.clients + i;
 		if (cl->pers.connected != CON_CONNECTED)
 		{
 			continue;
@@ -1287,7 +1285,7 @@ void CheckIntermissionExit(void)
 	//スコアボードに表示できるように、readyMaskを各プレーヤーの統計にコピーします
 	for (int i = 0; i < g_maxclients.integer; i++)
 	{
-		cl = level.clients + i;
+		gclient_t* cl = level.clients + i;
 		if (cl->pers.connected != CON_CONNECTED)
 		{
 			continue;
@@ -1358,10 +1356,9 @@ CheckExitRules
 */
 void CheckExitRules(void)
 {
-	int			i;
 	gclient_t* cl;
-	// if at the intermission, wait for all non-bots to
-	// signal ready, then go to next level
+
+	// 休憩時間に、ボット以外のすべての信号が準備完了になるのを待ってから、次のレベルに進みます
 	if (level.intermissiontime)
 	{
 		CheckIntermissionExit();
@@ -1387,10 +1384,10 @@ void CheckExitRules(void)
 		return;
 	}
 
-	// check for sudden death
+	// 突然死をチェックする
 	if (ScoreIsTied())
 	{
-		// always wait for sudden death
+		// 常に突然死を待つ
 		return;
 	}
 
@@ -1425,7 +1422,7 @@ void CheckExitRules(void)
 			return;
 		}
 
-		for (i = 0; i < g_maxclients.integer; i++)
+		for (int i = 0; i < g_maxclients.integer; i++)
 		{
 			cl = level.clients + i;
 			if (cl->pers.connected != CON_CONNECTED)
@@ -1449,7 +1446,6 @@ void CheckExitRules(void)
 
 	if (g_gametype.integer >= GT_CTF && g_capturelimit.integer)
 	{
-
 		if (level.teamScores[TEAM_RED] >= g_capturelimit.integer)
 		{
 			trap_SendServerCommand(-1, "print \"Red hit the capturelimit.\n\"");
@@ -1467,7 +1463,6 @@ void CheckExitRules(void)
 }
 
 
-
 /*
 ========================================================================
 
@@ -1475,7 +1470,6 @@ FUNCTIONS CALLED EVERY FRAME
 
 ========================================================================
 */
-
 
 /*
 =============
@@ -1828,9 +1822,7 @@ G_RunThink
 */
 void G_RunThink(gentity_t* ent)
 {
-	float	thinktime;
-
-	thinktime = ent->nextthink;
+	float thinktime = ent->nextthink;
 	if (thinktime <= 0)
 	{
 		return;
@@ -1857,8 +1849,6 @@ G_RunFrame
 */
 void G_RunFrame(int levelTime)
 {
-	gentity_t* ent;
-
 	int start;//HACK:意味ない
 	int end;//HACK:意味ない
 
@@ -1880,7 +1870,7 @@ void G_RunFrame(int levelTime)
 	// 割り当てられたすべてのオブジェクトを確認します
 	//
 	start = trap_Milliseconds();
-	ent = &g_entities[0];
+	gentity_t* ent = &g_entities[0];
 	for (int i = 0; i < level.num_entities; i++, ent++)
 	{
 		if (!ent->inuse)

@@ -1488,6 +1488,7 @@ int BotAILoadMap(int restart)
 void ProximityMine_Trigger(gentity_t* trigger, gentity_t* other, trace_t* trace);
 #endif
 
+//敵AIの更新処理
 int BotAIStartFrame(int time)
 {
 	gentity_t* ent;
@@ -1677,7 +1678,7 @@ int BotAIStartFrame(int time)
 			state.legsAnim = ent->s.legsAnim;
 			state.torsoAnim = ent->s.torsoAnim;
 			state.weapon = ent->s.weapon;
-			//
+
 			trap_BotLibUpdateEntity(i, &state);
 		}
 
@@ -1725,7 +1726,9 @@ int BotAIStartFrame(int time)
 			continue;
 		}
 
+		//ボットのコマンドをユーザーコマンドに変換している
 		BotUpdateInput(botstates[i], time, elapsed_time);
+		//上記の処理で変換された値を、この関数に入れる
 		trap_BotUserCommand(botstates[i]->client, &botstates[i]->lastucmd);
 	}
 
