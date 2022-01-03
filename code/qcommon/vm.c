@@ -21,7 +21,6 @@ Free Software Foundation、Inc.、51 Franklin St、Fifth Floor、Boston、MA 021
 
 /*
 
-
 混合コードとデータシンボルテーブル
 
 dllには、VM_SystemCallという1つのインポートされた関数があります。

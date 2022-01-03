@@ -22,7 +22,6 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // sv_game.c -- ゲームdllへのインターフェイス
 
 #include "server.h"
-
 #include "../game/botlib.h"
 
 botlib_export_t* botlib_export;
@@ -37,32 +36,23 @@ void SV_GamePrint(const char* string)
 	Com_Printf("%s", string);
 }
 
-// these functions must be used instead of pointer arithmetic, because
-// the game allocates gentities with private information after the server shared part
+// ゲームはサーバー共有部分の後に個人情報を使用して個人情報を割り当てるため、
+// これらの関数はポインター演算の代わりに使用する必要があります
 int	SV_NumForGentity(sharedEntity_t* ent)
 {
-	int		num;
-
-	num = ((byte*)ent - (byte*)sv.gentities) / sv.gentitySize;
-
+	int num = ((byte*)ent - (byte*)sv.gentities) / sv.gentitySize;
 	return num;
 }
 
 sharedEntity_t* SV_GentityNum(int num)
 {
-	sharedEntity_t* ent;
-
-	ent = (sharedEntity_t*)((byte*)sv.gentities + sv.gentitySize * (num));
-
+	sharedEntity_t* ent = (sharedEntity_t*)((byte*)sv.gentities + sv.gentitySize * (num));
 	return ent;
 }
 
 playerState_t* SV_GameClientNum(int num)
 {
-	playerState_t* ps;
-
-	ps = (playerState_t*)((byte*)sv.gameClients + sv.gameClientSize * (num));
-
+	playerState_t* ps = (playerState_t*)((byte*)sv.gameClients + sv.gameClientSize * (num));
 	return ps;
 }
 
@@ -77,9 +67,7 @@ svEntity_t* SV_SvEntityForGentity(sharedEntity_t* gEnt)
 
 sharedEntity_t* SV_GEntityForSvEntity(svEntity_t* svEnt)
 {
-	int		num;
-
-	num = svEnt - sv.svEntities;
+	int num = svEnt - sv.svEntities;
 	return SV_GentityNum(num);
 }
 
@@ -87,7 +75,7 @@ sharedEntity_t* SV_GEntityForSvEntity(svEntity_t* svEnt)
 ===============
 SV_GameSendServerCommand
 
-Sends a command string to a client
+コマンド文字列をクライアントに送信します
 ===============
 */
 void SV_GameSendServerCommand(int clientNum, const char* text)
@@ -105,13 +93,11 @@ void SV_GameSendServerCommand(int clientNum, const char* text)
 		SV_SendServerCommand(svs.clients + clientNum, "%s", text);
 	}
 }
-
-
 /*
 ===============
 SV_GameDropClient
 
-Disconnects the client with a message
+メッセージでクライアントを切断します
 ===============
 */
 void SV_GameDropClient(int clientNum, const char* reason)
@@ -123,19 +109,15 @@ void SV_GameDropClient(int clientNum, const char* reason)
 	SV_DropClient(svs.clients + clientNum, reason);
 }
 
-
 /*
 =================
 SV_SetBrushModel
 
-sets mins and maxs for inline bmodels
+インラインbmodelの最小値と最大値を設定します
 =================
 */
 void SV_SetBrushModel(sharedEntity_t* ent, const char* name)
 {
-	clipHandle_t	h;
-	vec3_t			mins, maxs;
-
 	if (!name)
 	{
 		Com_Error(ERR_DROP, "SV_SetBrushModel: NULL");
@@ -146,10 +128,11 @@ void SV_SetBrushModel(sharedEntity_t* ent, const char* name)
 		Com_Error(ERR_DROP, "SV_SetBrushModel: %s isn't a brush model", name);
 	}
 
-
 	ent->s.modelindex = atoi(name + 1);
 
-	h = CM_InlineModel(ent->s.modelindex);
+	vec3_t mins;
+	vec3_t maxs;
+	clipHandle_t h = CM_InlineModel(ent->s.modelindex);
 	CM_ModelBounds(h, mins, maxs);
 	VectorCopy(mins, ent->r.mins);
 	VectorCopy(maxs, ent->r.maxs);
@@ -166,28 +149,27 @@ void SV_SetBrushModel(sharedEntity_t* ent, const char* name)
 =================
 SV_inPVS
 
-Also checks portalareas so that doors block sight
+また、ドアが視界を遮るようにポータルエリアをチェックします
 =================
 */
 qboolean SV_inPVS(const vec3_t p1, const vec3_t p2)
 {
-	int		leafnum;
-	int		cluster;
-	int		area1, area2;
-	byte* mask;
-
-	leafnum = CM_PointLeafnum(p1);
-	cluster = CM_LeafCluster(leafnum);
-	area1 = CM_LeafArea(leafnum);
-	mask = CM_ClusterPVS(cluster);
+	int leafnum = CM_PointLeafnum(p1);
+	int cluster = CM_LeafCluster(leafnum);
+	int area1 = CM_LeafArea(leafnum);
+	byte* mask = CM_ClusterPVS(cluster);
 
 	leafnum = CM_PointLeafnum(p2);
 	cluster = CM_LeafCluster(leafnum);
-	area2 = CM_LeafArea(leafnum);
+	int area2 = CM_LeafArea(leafnum);
 	if (mask && (!(mask[cluster >> 3] & (1 << (cluster & 7)))))
+	{
 		return qfalse;
+	}
 	if (!CM_AreasConnected(area1, area2))
-		return qfalse;		// a door blocks sight
+	{
+		return qfalse;		// ドアが視界を遮る
+	}
 	return qtrue;
 }
 
@@ -196,42 +178,31 @@ qboolean SV_inPVS(const vec3_t p1, const vec3_t p2)
 =================
 SV_inPVSIgnorePortals
 
-Does NOT check portalareas
+ポータルエリアをチェックしません
 =================
 */
 qboolean SV_inPVSIgnorePortals(const vec3_t p1, const vec3_t p2)
 {
-	int		leafnum;
-	int		cluster;
-	int		area1, area2;
-	byte* mask;
-
-	leafnum = CM_PointLeafnum(p1);
-	cluster = CM_LeafCluster(leafnum);
-	area1 = CM_LeafArea(leafnum);
-	mask = CM_ClusterPVS(cluster);
+	int leafnum = CM_PointLeafnum(p1);
+	int cluster = CM_LeafCluster(leafnum);
+	int area1 = CM_LeafArea(leafnum);
+	byte* mask = CM_ClusterPVS(cluster);
 
 	leafnum = CM_PointLeafnum(p2);
 	cluster = CM_LeafCluster(leafnum);
-	area2 = CM_LeafArea(leafnum);
+	int area2 = CM_LeafArea(leafnum);
 
 	if (mask && (!(mask[cluster >> 3] & (1 << (cluster & 7)))))
+	{
 		return qfalse;
+	}
 
 	return qtrue;
 }
 
-
-/*
-========================
-SV_AdjustAreaPortalState
-========================
-*/
 void SV_AdjustAreaPortalState(sharedEntity_t* ent, qboolean open)
 {
-	svEntity_t* svEnt;
-
-	svEnt = SV_SvEntityForGentity(ent);
+	svEntity_t* svEnt = SV_SvEntityForGentity(ent);
 	if (svEnt->areanum2 == -1)
 	{
 		return;
@@ -239,36 +210,21 @@ void SV_AdjustAreaPortalState(sharedEntity_t* ent, qboolean open)
 	CM_AdjustAreaPortalState(svEnt->areanum, svEnt->areanum2, open);
 }
 
-
-/*
-==================
-SV_GameAreaEntities
-==================
-*/
 qboolean	SV_EntityContact(vec3_t mins, vec3_t maxs, const sharedEntity_t* gEnt, int capsule)
 {
-	const float* origin, * angles;
-	clipHandle_t	ch;
-	trace_t			trace;
+	trace_t trace;
 
-	// check for exact collision
-	origin = gEnt->r.currentOrigin;
-	angles = gEnt->r.currentAngles;
+	// 正確な衝突を確認してください
+	const float* origin = gEnt->r.currentOrigin;
+	const float* angles = gEnt->r.currentAngles;
 
-	ch = SV_ClipHandleForEntity(gEnt);
+	clipHandle_t ch = SV_ClipHandleForEntity(gEnt);
 	CM_TransformedBoxTrace(&trace, vec3_origin, vec3_origin, mins, maxs,
 						   ch, -1, origin, angles, capsule);
 
 	return trace.startsolid;
 }
 
-
-/*
-===============
-SV_GetServerinfo
-
-===============
-*/
 void SV_GetServerinfo(char* buffer, int bufferSize)
 {
 	if (bufferSize < 1)
@@ -278,12 +234,6 @@ void SV_GetServerinfo(char* buffer, int bufferSize)
 	Q_strncpyz(buffer, Cvar_InfoString(CVAR_SERVERINFO), bufferSize);
 }
 
-/*
-===============
-SV_LocateGameData
-
-===============
-*/
 void SV_LocateGameData(sharedEntity_t* gEnts, int numGEntities, int sizeofGEntity_t,
 					   playerState_t* clients, int sizeofGameClient)
 {
@@ -296,12 +246,6 @@ void SV_LocateGameData(sharedEntity_t* gEnts, int numGEntities, int sizeofGEntit
 }
 
 
-/*
-===============
-SV_GetUsercmd
-
-===============
-*/
 void SV_GetUsercmd(int clientNum, usercmd_t* cmd)
 {
 	if (clientNum < 0 || clientNum >= sv_maxclients->integer)
@@ -329,22 +273,24 @@ static int	FloatAsInt(float f)
 ====================
 SV_GameSystemCalls
 
-The module is making a system call
+モジュールがシステムコールを行っています
 ====================
 */
 //rcg010207 - see my comments in VM_DllSyscall(), in qcommon/vm.c ...
+//マクロの引数名は、SV_GameSystemCallsの引数名と同じにしておく
+//（置き換えられると考える。アンダーバーを前に付けたのは、ui_shared.hにあるargsという同名の変数が使われているとVisualStudioが誤認識するから）
 #if ((defined __linux__) && (defined __powerpc__))
-#define VMA(x) ((void *) args[x])
+#define VMA(x) ((void *) _args[x])
 #else
-#define	VMA(x) VM_ArgPtr(args[x])
+#define	VMA(x) VM_ArgPtr(_args[x])
 #endif
 
-#define	VMF(x)	*((float *)(&args[x]))
-#define VMI(x) ((int) args[x])
+#define	VMF(x)	*((float *)(&_args[x]))
+#define VMI(x) ((int) _args[x])
 
-int SV_GameSystemCalls(size_t* args)
+int SV_GameSystemCalls(size_t* _args)
 {
-	switch (args[0])
+	switch (_args[0])
 	{
 		case G_PRINT:
 			Com_Printf("%s", VMA(1));
@@ -895,7 +841,7 @@ int SV_GameSystemCalls(size_t* args)
 
 
 		default:
-			Com_Error(ERR_DROP, "Bad game system trap: %i", args[0]);
+			Com_Error(ERR_DROP, "Bad game system trap: %i", _args[0]);
 	}
 	return -1;
 }
@@ -904,7 +850,7 @@ int SV_GameSystemCalls(size_t* args)
 ===============
 SV_ShutdownGameProgs
 
-Called every time a map changes
+マップが変更されるたびに呼び出されます
 ===============
 */
 void SV_ShutdownGameProgs(void)
@@ -922,37 +868,31 @@ void SV_ShutdownGameProgs(void)
 ==================
 SV_InitGameVM
 
-Called for both a full init and a restart
+完全な初期化と再起動の両方が必要
 ==================
 */
 static void SV_InitGameVM(qboolean restart)
 {
-	int		i;
-
-	// start the entity parsing at the beginning
+	// 最初にエンティティの解析を開始します
 	sv.entityParsePoint = CM_EntityString();
 
-	// clear all gentity pointers that might still be set from
-	// a previous level
+	// 前のレベルからまだ設定されている可能性のあるすべてのgentityポインタをクリアします
 	// https://zerowing.idsoftware.com/bugzilla/show_bug.cgi?id=522
-	//   now done before GAME_INIT call
-	for (i = 0; i < sv_maxclients->integer; i++)
+	// GAME_INIT呼び出しの前に実行されるようになりました
+	for (int i = 0; i < sv_maxclients->integer; i++)
 	{
 		svs.clients[i].gentity = NULL;
 	}
 
-	// use the current msec count for a random seed
-	// init for this gamestate
+	// このゲーム状態のランダムシード初期化に現在のミリ秒カウントを使用します
 	VM_Call(gvm, GAME_INIT, svs.time, Com_Milliseconds(), restart);
 }
-
-
 
 /*
 ===================
 SV_RestartGameProgs
 
-Called on a map_restart, but not on a normal map change
+map_restartで呼び出されますが、通常のマップ変更では呼び出されません
 ===================
 */
 void SV_RestartGameProgs(void)
@@ -963,10 +903,10 @@ void SV_RestartGameProgs(void)
 	}
 	VM_Call(gvm, GAME_SHUTDOWN, qtrue);
 
-	// do a restart instead of a free
+	// フリーの代わりに再起動してください
 	gvm = VM_Restart(gvm);
 	if (!gvm)
-	{ // bk001212 - as done below
+	{ // bk001212 - 以下のように
 		Com_Error(ERR_FATAL, "VM_Restart on game failed");
 	}
 
@@ -978,16 +918,15 @@ void SV_RestartGameProgs(void)
 ===============
 SV_InitGameProgs
 
-Called on a normal map change, not on a map_restart
+map_restartではなく、通常のマップ変更で呼び出されます
 ===============
 */
 void SV_InitGameProgs(void)
 {
-	cvar_t* var;
-	//FIXME these are temp while I make bots run in vm
-	extern int	bot_enable;
+	//FIXME:ボットを仮想マシンで実行させている間、これらは一時的なものです
+	extern int bot_enable;
 
-	var = Cvar_Get("bot_enable", "1", CVAR_LATCH);
+	cvar_t* var = Cvar_Get("bot_enable", "1", CVAR_LATCH);
 	if (var)
 	{
 		bot_enable = var->integer;
@@ -997,7 +936,7 @@ void SV_InitGameProgs(void)
 		bot_enable = 0;
 	}
 
-	// load the dll or bytecode
+	// dllまたはバイトコードをロードします
 	gvm = VM_Create("qagame", SV_GameSystemCalls, Cvar_VariableValue("vm_game"));
 	if (!gvm)
 	{
@@ -1012,7 +951,7 @@ void SV_InitGameProgs(void)
 ====================
 SV_GameCommand
 
-See if the current console command is claimed by the game
+現在のコンソールコマンドがゲームによって要求されているかどうかを確認します
 ====================
 */
 qboolean SV_GameCommand(void)
