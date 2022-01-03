@@ -4,19 +4,17 @@ Copyright (C) 1999-2005 Id Software, Inc.
 
 This file is part of Quake III Arena source code.
 
-Quake III Arena source code is free software; you can redistribute it
-and/or modify it under the terms of the GNU General Public License as
-published by the Free Software Foundation; either version 2 of the License,
-or (at your option) any later version.
+Quake IIIArenaのソースコードはフリーソフトウェアです。 あなたはそれを再配布することができます
+および/またはフリーソフトウェアファウンデーションによって公開されている
+GNUGeneral PublicLicenseの条件の下でそれを変更する。 
+ライセンスのバージョン2、または（オプションで）それ以降のバージョン。
 
-Quake III Arena source code is distributed in the hope that it will be
-useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details.
+Quake III Arenaのソースコードは、役立つことを期待して配布されていますが、いかなる保証もありません。
+商品性または特定目的への適合性の黙示の保証もありません。
+詳細については、GNU General PublicLicenseを参照してください。
 
-You should have received a copy of the GNU General Public License
-along with Foobar; if not, write to the Free Software
-Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+あなたはFoobarと一緒にGNUGeneral PublicLicenseのコピーを受け取っているはずです。 そうでない場合は、
+Free Software Foundation、Inc.、51 Franklin St、Fifth Floor、Boston、MA 02110-1301USAにご連絡ください。
 ===========================================================================
 */
 // vm.c -- virtual machine
@@ -24,12 +22,10 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 /*
 
 
-intermix code and data
-symbol table
+混合コードとデータシンボルテーブル
 
-a dll has one imported function: VM_SystemCall
-and one exported function: Perform
-
+dllには、VM_SystemCallという1つのインポートされた関数があります。
+および1つのエクスポートされた関数：実行
 
 */
 
@@ -37,21 +33,17 @@ and one exported function: Perform
 
 #include "vm_local.h"
 
-
 vm_t* currentVM = NULL; // bk001212
 vm_t* lastVM = NULL; // bk001212
-int		vm_debugLevel;
+int vm_debugLevel;
 
-#define	MAX_VM		3
-vm_t	vmTable[MAX_VM];
-
+#define	MAX_VM 3
+vm_t vmTable[MAX_VM];
 
 void VM_VmInfo_f(void);
 void VM_VmProfile_f(void);
 
-
-// converts a VM pointer to a C pointer and
-// checks to make sure that the range is acceptable
+// VMポインターをCポインターに変換し、範囲が許容可能であることを確認します
 void* VM_VM2C(vmptr_t p, int length)
 {
 	return (void*)p;
@@ -62,11 +54,6 @@ void VM_Debug(int level)
 	vm_debugLevel = level;
 }
 
-/*
-==============
-VM_Init
-==============
-*/
 void VM_Init(void)
 {
 	Cvar_Get("vm_cgame", "2", CVAR_ARCHIVE);	// !@# SHIP WITH SET TO 2
@@ -79,26 +66,24 @@ void VM_Init(void)
 	Com_Memset(vmTable, 0, sizeof(vmTable));
 }
 
-
 /*
 ===============
 VM_ValueToSymbol
 
-Assumes a program counter value
+プログラムカウンタ値を想定しています
 ===============
 */
 const char* VM_ValueToSymbol(vm_t* vm, int value)
 {
-	vmSymbol_t* sym;
-	static char		text[MAX_TOKEN_CHARS];
+	static char text[MAX_TOKEN_CHARS];
 
-	sym = vm->symbols;
+	vmSymbol_t* sym = vm->symbols;
 	if (!sym)
 	{
 		return "NO SYMBOLS";
 	}
 
-	// find the symbol
+	// シンボルを見つける
 	while (sym->next && sym->next->symValue <= value)
 	{
 		sym = sym->next;
@@ -118,15 +103,14 @@ const char* VM_ValueToSymbol(vm_t* vm, int value)
 ===============
 VM_ValueToFunctionSymbol
 
-For profiling, find the symbol behind this value
+プロファイリングについては、この値の背後にある記号を見つけてください
 ===============
 */
 vmSymbol_t* VM_ValueToFunctionSymbol(vm_t* vm, int value)
 {
-	vmSymbol_t* sym;
-	static vmSymbol_t	nullSym;
+	static vmSymbol_t nullSym;
 
-	sym = vm->symbols;
+	vmSymbol_t* sym = vm->symbols;
 	if (!sym)
 	{
 		return &nullSym;
@@ -141,11 +125,6 @@ vmSymbol_t* VM_ValueToFunctionSymbol(vm_t* vm, int value)
 }
 
 
-/*
-===============
-VM_SymbolToValue
-===============
-*/
 int VM_SymbolToValue(vm_t* vm, const char* symbol)
 {
 	vmSymbol_t* sym;
@@ -160,16 +139,8 @@ int VM_SymbolToValue(vm_t* vm, const char* symbol)
 	return 0;
 }
 
-
-/*
-=====================
-VM_SymbolForCompiledPointer
-=====================
-*/
 const char* VM_SymbolForCompiledPointer(vm_t* vm, void* code)
 {
-	int			i;
-
 	if (code < (void*)vm->codeBase)
 	{
 		return "Before code block";
@@ -179,7 +150,8 @@ const char* VM_SymbolForCompiledPointer(vm_t* vm, void* code)
 		return "After code block";
 	}
 
-	// find which original instruction it is after
+	// それが後にある元の命令を見つける
+	int i;
 	for (i = 0; i < vm->codeLength; i++)
 	{
 		if ((void*)vm->instructionPointers[i] > code)
@@ -189,23 +161,15 @@ const char* VM_SymbolForCompiledPointer(vm_t* vm, void* code)
 	}
 	i--;
 
-	// now look up the bytecode instruction pointer
+	// 次に、バイトコード命令ポインタを検索します
 	return VM_ValueToSymbol(vm, i);
 }
 
-
-
-/*
-===============
-ParseHex
-===============
-*/
 int	ParseHex(const char* text)
 {
-	int		value;
-	int		c;
+	int value = 0;
+	int	c;
 
-	value = 0;
 	while ((c = *text++) != 0)
 	{
 		if (c >= '0' && c <= '9')
@@ -228,82 +192,71 @@ int	ParseHex(const char* text)
 	return value;
 }
 
-/*
-===============
-VM_LoadSymbols
-===============
-*/
 void VM_LoadSymbols(vm_t* vm)
-{
-	int		len;
-	char* mapfile, * text_p, * token;
-	char	name[MAX_QPATH];
-	char	symbols[MAX_QPATH];
-	vmSymbol_t** prev, * sym;
-	int		count;
-	int		value;
-	int		chars;
-	int		segment;
-	int		numInstructions;
-
-	// don't load symbols if not developer
+{	
+	// 開発者でない場合はシンボルをロードしない
 	if (!com_developer->integer)
 	{
 		return;
 	}
 
+	char name[MAX_QPATH];
+	char symbols[MAX_QPATH];
+
 	COM_StripExtension(vm->name, name);
 	Com_sprintf(symbols, sizeof(symbols), "vm/%s.map", name);
-	len = FS_ReadFile(symbols, (void**)&mapfile);
+
+	char* mapfile;
+	int len = FS_ReadFile(symbols, (void**)&mapfile);
 	if (!mapfile)
 	{
 		Com_Printf("Couldn't load symbol file: %s\n", symbols);
 		return;
 	}
 
-	numInstructions = vm->instructionPointersLength >> 2;
+	int numInstructions = vm->instructionPointersLength >> 2;
 
-	// parse the symbols
-	text_p = mapfile;
-	prev = &vm->symbols;
-	count = 0;
+	// シンボルを解析します
+	char* text_p = mapfile;
+	vmSymbol_t** prev = &vm->symbols;
+	int count = 0;
 
 	while (1)
 	{
-		token = COM_Parse(&text_p);
+		char* token = COM_Parse(&text_p);
 		if (!token[0])
 		{
 			break;
 		}
-		segment = ParseHex(token);
+		int segment = ParseHex(token);
 		if (segment)
 		{
 			COM_Parse(&text_p);
 			COM_Parse(&text_p);
-			continue;		// only load code segment values
+			continue;// コードセグメント値のみをロードする
 		}
 
 		token = COM_Parse(&text_p);
 		if (!token[0])
 		{
-			Com_Printf("WARNING: incomplete line at end of file\n");
+			Com_Printf("WARNING: incomplete line at end of file\n");//ファイルの終わりの不完全な行
 			break;
 		}
-		value = ParseHex(token);
+		int value = ParseHex(token);
 
 		token = COM_Parse(&text_p);
 		if (!token[0])
 		{
-			Com_Printf("WARNING: incomplete line at end of file\n");
+			Com_Printf("WARNING: incomplete line at end of file\n");//ファイルの終わりの不完全な行
 			break;
 		}
-		chars = (int)strlen(token);
-		sym = Hunk_Alloc(sizeof(*sym) + chars, h_high);
+		int chars = (int)strlen(token);
+		vmSymbol_t* sym = Hunk_Alloc(sizeof(*sym) + chars, h_high);
 		*prev = sym;
 		prev = &sym->next;
 		sym->next = NULL;
 
-		// convert value from an instruction number to a code offset
+		// 値を命令番号からコードオフセットに変換します
 		if (value >= 0 && value < numInstructions)
 		{
 			value = vm->instructionPointers[value];
@@ -324,37 +277,30 @@ void VM_LoadSymbols(vm_t* vm)
 ============
 VM_DllSyscall
 
-Dlls will call this directly
+DLLはこれを直接呼び出します
 
- rcg010206 The horror; the horror.
+rcg010206 The horror; ホラー.
 
-  The syscall mechanism relies on stack manipulation to get it's args.
-   This is likely due to C's inability to pass "..." parameters to
-   a function in one clean chunk. On PowerPC Linux, these parameters
-   are not necessarily passed on the stack, so while (&arg[0] == arg)
-   is true, (&arg[1] == 2nd function parameter) is not necessarily
-   accurate, as arg's value might have been stored to the stack or
-   other piece of scratch memory to give it a valid address, but the
-   next parameter might still be sitting in a register.
+システムコールメカニズムは、スタック操作に依存して引数を取得します。 
+これは、Cが「...」パラメーターを1つのクリーンチャンクで関数に渡すことができないことが原因である可能性があります。
+PowerPC Linuxでは、これらのパラメーターは必ずしもスタックに渡されるとは限らないため、
+（＆arg [0] == arg）は真ですが、（＆arg [1] == 2番目の関数パラメーター）は必ずしも正確ではありません。
+argの値は 有効なアドレスを与えるためにスタックまたは他のスクラッチメモリに格納されますが、
+次のパラメータはまだレジスタにある可能性があります。
 
-  Quake's syscall system also assumes that the stack grows downward,
-   and that any needed types can be squeezed, safely, into a signed int.
+Quakeのシステムコールシステムは、スタックが下向きに成長し、
+必要なタイプが安全に署名されたintに圧縮できることも前提としています。
 
-  This hack below copies all needed values for an argument to a
-   array in memory, so that Quake can get the correct values. This can
-   also be used on systems where the stack grows upwards, as the
-   presumably standard and safe stdargs.h macros are used.
+以下のこのハックは、引数に必要なすべての値をメモリ内の配列にコピーして、Quakeが正しい値を取得できるようにします。 
+これは、おそらく標準で安全なstdargs.hマクロが使用されているため、スタックが上向きに成長するシステムでも使用できます。
 
-  As for having enough space in a signed int for your datatypes, well,
-   it might be better to wait for DOOM 3 before you start porting.  :)
+署名されたintにデータ型用の十分なスペースがあることに関しては、移植を開始する前にDOOM3を待つ方がよい場合があります。 :)
 
-  The original code, while probably still inherently dangerous, seems
-   to work well enough for the platforms it already works on. Rather
-   than add the performance hit for those platforms, the original code
-   is still in use there.
+元のコードは、おそらく本質的に危険ですが、すでに動作しているプラットフォームでは十分に機能しているようです。
+これらのプラットフォームのパフォーマンスへの影響を追加するのではなく、元のコードが引き続き使用されています。
 
-  For speed, we just grab 15 arguments, and don't worry about exactly
-   how many the syscall actually needs; the extra is thrown away.
+速度を上げるために、15個の引数を取得するだけで、syscallが実際に必要とする正確な数について心配する必要はありません。
+余分なものは捨てられます。
 
 ============
 */
@@ -383,23 +329,21 @@ int QDECL VM_DllSyscall(size_t arg, ...)
 =================
 VM_Restart
 
-Reload the data, but leave everything else in place
-This allows a server to do a map_restart without changing memory allocation
+データをリロードしますが、他はすべてそのままにしておきます。
+これにより、サーバーはメモリ割り当てを変更せずにmap_restartを実行できます。
 =================
 */
 vm_t* VM_Restart(vm_t* vm)
 {
 	vmHeader_t* header;
-	int			length;
-	int			dataLength;
-	int			i;
-	char		filename[MAX_QPATH];
+	int length;//HACK:意味のない変数
+	char filename[MAX_QPATH];
 
-	// DLL's can't be restarted in place
+	// DLLをその場で再起動することはできません
 	if (vm->dllHandle)
 	{
-		char	name[MAX_QPATH];
-		int			(*systemCall)(size_t * parms);
+		char name[MAX_QPATH];
+		int (*systemCall)(size_t * parms);
 
 		systemCall = vm->systemCall;
 		Q_strncpyz(name, vm->name, sizeof(name));
@@ -410,7 +354,7 @@ vm_t* VM_Restart(vm_t* vm)
 		return vm;
 	}
 
-	// load the image
+	// 画像を読み込む
 	Com_Printf("VM_Restart()\n", filename);
 	Com_sprintf(filename, sizeof(filename), "vm/%s.qvm", vm->name);
 	Com_Printf("Loading vm file %s.\n", filename);
@@ -420,13 +364,13 @@ vm_t* VM_Restart(vm_t* vm)
 		Com_Error(ERR_DROP, "VM_Restart failed.\n");
 	}
 
-	// byte swap the header
-	for (i = 0; i < sizeof(*header) / 4; i++)
+	// ヘッダーをバイトスワップします
+	for (int i = 0; i < sizeof(*header) / 4; i++)
 	{
 		((int*)header)[i] = LittleLong(((int*)header)[i]);
 	}
 
-	// validate
+	// 検証
 	if (header->vmMagic != VM_MAGIC
 		|| header->bssLength < 0
 		|| header->dataLength < 0
@@ -437,27 +381,27 @@ vm_t* VM_Restart(vm_t* vm)
 		Com_Error(ERR_FATAL, "%s has bad header", filename);
 	}
 
-	// round up to next power of 2 so all data operations can
-	// be mask protected
-	dataLength = header->dataLength + header->litLength + header->bssLength;
-	for (i = 0; dataLength > (1 << i); i++)
+	// すべてのデータ操作をマスクで保護できるように、次の2の累乗に切り上げます
+	int dataLength = header->dataLength + header->litLength + header->bssLength;
+	int count = 0;
+	for (count = 0; dataLength > (1 << count); count++)
 	{
 	}
-	dataLength = 1 << i;
+	dataLength = 1 << count;
 
-	// clear the data
+	//データをクリアする
 	Com_Memset(vm->dataBase, 0, dataLength);
 
-	// copy the intialized data
+	//初期化されたデータをコピーする
 	Com_Memcpy(vm->dataBase, (byte*)header + header->dataOffset, header->dataLength + header->litLength);
 
-	// byte swap the longs
-	for (i = 0; i < header->dataLength; i += 4)
+	//ロングをバイトスワップ
+	for (int i = 0; i < header->dataLength; i += 4)
 	{
 		*(int*)(vm->dataBase + i) = LittleLong(*(int*)(vm->dataBase + i));
 	}
 
-	// free the original file
+	//元のファイルを解放します
 	FS_FreeFile(header);
 
 	return vm;
@@ -467,8 +411,7 @@ vm_t* VM_Restart(vm_t* vm)
 ================
 VM_Create
 
-If image ends in .qvm it will be interpreted, otherwise
-it will attempt to load as a system dll
+画像が.qvmで終わる場合は解釈され、そうでない場合はシステムdllとして読み込まれます。
 ================
 */
 
@@ -478,23 +421,23 @@ vm_t* VM_Create(const char* module, int (*systemCalls)(size_t*),
 				vmInterpret_t interpret)
 {
 	vm_t* vm;
+
 	#if !VM_ONLY_LOAD_DLLS
 	vmHeader_t* header;
 	int			length;
 	int			dataLength;
 	char		filename[MAX_QPATH];
 	#endif
-	int			i, remaining;
-
+	
 	if (!module || !module[0] || !systemCalls)
 	{
 		Com_Error(ERR_FATAL, "VM_Create: bad parms");
 	}
 
-	remaining = (int)Hunk_MemoryRemaining();
+	int remaining = (int)Hunk_MemoryRemaining();
 
-	// see if we already have the VM
-	for (i = 0; i < MAX_VM; i++)
+	// すでにVMがあるかどうかを確認します
+	for (int i = 0; i < MAX_VM; i++)
 	{
 		if (!Q_stricmp(vmTable[i].name, module))
 		{
@@ -503,26 +446,28 @@ vm_t* VM_Create(const char* module, int (*systemCalls)(size_t*),
 		}
 	}
 
-	// find a free vm
-	for (i = 0; i < MAX_VM; i++)
+	// フリーのVMを探す
+	int count = 0;
+	for (count = 0; count < MAX_VM; count++)
 	{
-		if (!vmTable[i].name[0])
+		if (!vmTable[count].name[0])//フリーのVMがあった
 		{
 			break;
 		}
+
 	}
 
-	if (i == MAX_VM)
+	if (count == MAX_VM)
 	{
-		Com_Error(ERR_FATAL, "VM_Create: no free vm_t");
+		Com_Error(ERR_FATAL, "VM_Create: no free vm_t");//フリーのvm_tはありません
 	}
 
-	vm = &vmTable[i];
+	vm = &vmTable[count];//フリーのVMのアドレスを取得
 
 	Q_strncpyz(vm->name, module, sizeof(vm->name));
 	vm->systemCall = systemCalls;
 
-	// @pjb: Force loading of DLLs until we get an X64 build of the QVM compiler and VM.
+	// @pjb: QVMコンパイラとVMのX64ビルドを取得するまで、DLLを強制的にロードします。
 	#if VM_ONLY_LOAD_DLLS
 	Com_Printf("Loading dll file %s.\n", vm->name);
 	vm->dllHandle = Sys_LoadDll(module, vm->fqpath, &vm->entryPoint, VM_DllSyscall);
@@ -533,6 +478,7 @@ vm_t* VM_Create(const char* module, int (*systemCalls)(size_t*),
 
 	Com_Printf("Failed.\n");
 	return NULL;
+
 	#else
 		// never allow dll loading with a demo
 	if (interpret == VMI_NATIVE)
@@ -640,20 +586,15 @@ vm_t* VM_Create(const char* module, int (*systemCalls)(size_t*),
 	#endif
 }
 
-/*
-==============
-VM_Free
-==============
-*/
 void VM_Free(vm_t* vm)
 {
-
 	if (vm->dllHandle)
 	{
 		Sys_UnloadDll(vm->dllHandle);
 		Com_Memset(vm, 0, sizeof(*vm));
 	}
-	#if 0	// now automatically freed by hunk
+
+	#if 0	// ハンクによって自動的に解放されるようになりました
 	if (vm->codeBase)
 	{
 		Z_Free(vm->codeBase);
@@ -667,6 +608,7 @@ void VM_Free(vm_t* vm)
 		Z_Free(vm->instructionPointers);
 	}
 	#endif
+
 	Com_Memset(vm, 0, sizeof(*vm));
 
 	currentVM = NULL;
@@ -675,8 +617,7 @@ void VM_Free(vm_t* vm)
 
 void VM_Clear(void)
 {
-	int i;
-	for (i = 0; i < MAX_VM; i++)
+	for (int i = 0; i < MAX_VM; i++)
 	{
 		if (vmTable[i].dllHandle)
 		{
@@ -694,9 +635,12 @@ void* VM_ArgPtr(size_t intValue)
 	{
 		return NULL;
 	}
-	// bk001220 - currentVM is missing on reconnect
+
+	// bk001220 - 再接続時にcurrentVMがありません
 	if (currentVM == NULL)
+	{
 		return NULL;
+	}
 
 	if (currentVM->entryPoint)
 	{
@@ -758,8 +702,7 @@ sp		return address
 int	QDECL VM_Call(vm_t* vm, int callnum, ...)
 {
 	vm_t* oldVM;
-	int		r = 0;
-	int i;
+	int r = 0;
 	int args[16];
 	va_list ap;
 
@@ -777,13 +720,13 @@ int	QDECL VM_Call(vm_t* vm, int callnum, ...)
 		Com_Printf("VM_Call( %i )\n", callnum);
 	}
 
-	// if we have a dll loaded, call it directly
+	// dllがロードされている場合は、直接呼び出します
 	if (vm->entryPoint)
 	{
 		//rcg010207 -  このファイルのVM_DllSyscall（）の上部にある論文を参照してください。
 		//可変長引数のリストを抽出する
 		va_start(ap, callnum);
-		for (i = 0; i < sizeof(args) / sizeof(args[i]); i++)
+		for (int i = 0; i < sizeof(args) / sizeof(args[i]); i++)
 		{
 			args[i] = va_arg(ap, int);
 		}
@@ -823,10 +766,8 @@ int	QDECL VM_Call(vm_t* vm, int callnum, ...)
 
 static int QDECL VM_ProfileSort(const void* a, const void* b)
 {
-	vmSymbol_t* sa, * sb;
-
-	sa = *(vmSymbol_t**)a;
-	sb = *(vmSymbol_t**)b;
+	vmSymbol_t* sa = *(vmSymbol_t**)a;
+	vmSymbol_t* sb = *(vmSymbol_t**)b;
 
 	if (sa->profileCount < sb->profileCount)
 	{
@@ -839,35 +780,24 @@ static int QDECL VM_ProfileSort(const void* a, const void* b)
 	return 0;
 }
 
-/*
-==============
-VM_VmProfile_f
-
-==============
-*/
 void VM_VmProfile_f(void)
 {
-	vm_t* vm;
-	vmSymbol_t** sorted, * sym;
-	int			i;
-	double		total;
-
 	if (!lastVM)
 	{
 		return;
 	}
 
-	vm = lastVM;
+	vm_t* vm = lastVM;
 
 	if (!vm->numSymbols)
 	{
 		return;
 	}
 
-	sorted = Z_Malloc(vm->numSymbols * sizeof(*sorted));
+	vmSymbol_t** sorted = Z_Malloc(vm->numSymbols * sizeof(*sorted));
 	sorted[0] = vm->symbols;
-	total = sorted[0]->profileCount;
-	for (i = 1; i < vm->numSymbols; i++)
+	double total = sorted[0]->profileCount;
+	for (int i = 1; i < vm->numSymbols; i++)
 	{
 		sorted[i] = sorted[i - 1]->next;
 		total += sorted[i]->profileCount;
@@ -875,13 +805,10 @@ void VM_VmProfile_f(void)
 
 	qsort(sorted, vm->numSymbols, sizeof(*sorted), VM_ProfileSort);
 
-	for (i = 0; i < vm->numSymbols; i++)
+	for (int i = 0; i < vm->numSymbols; i++)
 	{
-		int		perc;
-
-		sym = sorted[i];
-
-		perc = 100 * (float)sym->profileCount / total;
+		vmSymbol_t* sym = sorted[i];
+		int perc = 100 * (float)sym->profileCount / total;
 		Com_Printf("%2i%% %9i %s\n", perc, sym->profileCount, sym->symName);
 		sym->profileCount = 0;
 	}
@@ -891,21 +818,12 @@ void VM_VmProfile_f(void)
 	Z_Free(sorted);
 }
 
-/*
-==============
-VM_VmInfo_f
-
-==============
-*/
 void VM_VmInfo_f(void)
 {
-	vm_t* vm;
-	int		i;
-
 	Com_Printf("Registered virtual machines:\n");
-	for (i = 0; i < MAX_VM; i++)
+	for (int i = 0; i < MAX_VM; i++)
 	{
-		vm = &vmTable[i];
+		vm_t* vm = &vmTable[i];
 		if (!vm->name[0])
 		{
 			break;
@@ -934,13 +852,13 @@ void VM_VmInfo_f(void)
 ===============
 VM_LogSyscalls
 
-Insert calls to this while debugging the vm compiler
+vmコンパイラのデバッグ中にこれへの呼び出しを挿入します
 ===============
 */
 void VM_LogSyscalls(int* args)
 {
-	static	int		callnum;
-	static	FILE* f;
+	static int callnum;
+	static FILE* f;
 
 	if (!f)
 	{
@@ -950,8 +868,6 @@ void VM_LogSyscalls(int* args)
 	fprintf(f, "%i: %i (%i) = %i %i %i %i\n", callnum, args - (int*)currentVM->dataBase,
 			args[0], args[1], args[2], args[3], args[4]);
 }
-
-
 
 #ifdef oDLL_ONLY // bk010215 - for DLL_ONLY dedicated servers/builds w/o VM
 int	VM_CallCompiled(vm_t* vm, int* args)

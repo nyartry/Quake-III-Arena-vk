@@ -3376,7 +3376,7 @@ void Com_Memcpy(void* dest, const void* src, const size_t count)
 	}
 }
 
-//std::memsetの最適化バージョン、アセンブラで強制的にpushを使わないようにし、すべてレジスタを駆使してやりくりしている
+//std::memsetの最適化バージョン？、アセンブラで強制的にpushを使わないようにし、すべてレジスタを駆使してやりくりしている
 void Com_Memset(void* dest, const int val, const size_t count)
 {
 	unsigned int fillval;
