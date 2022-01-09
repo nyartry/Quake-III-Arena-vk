@@ -800,15 +800,13 @@ CL_FinishMove
 */
 void CL_FinishMove(usercmd_t* cmd)
 {
-	int		i;
-
 	// cgameが現在送信している状態をコピーします
 	cmd->weapon = cl.cgameUserCmdValue;
 
 	// 現在のサーバー時間を送信して、不正行為を許可せずに移動量を決定できるようにします
 	cmd->serverTime = cl.serverTime;
 
-	for (i = 0; i < 3; i++)
+	for (int i = 0; i < 3; i++)
 	{
 		cmd->angles[i] = ANGLE2SHORT(cl.viewangles[i]);
 	}

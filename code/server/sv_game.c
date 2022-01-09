@@ -173,7 +173,6 @@ qboolean SV_inPVS(const vec3_t p1, const vec3_t p2)
 	return qtrue;
 }
 
-
 /*
 =================
 SV_inPVSIgnorePortals
@@ -409,7 +408,6 @@ int SV_GameSystemCalls(size_t* _args)
 		case G_GET_ENTITY_TOKEN:
 		{
 			const char* s;
-
 			s = COM_Parse(&sv.entityParsePoint);
 			Q_strncpyz(VMA(1), s, VMI(2));
 			if (!sv.entityParsePoint && !s[0])

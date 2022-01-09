@@ -576,20 +576,22 @@ void Sys_Init(void)
 
 //=======================================================================
 
-int	totalMsec, countMsec;
+//HACK:特に使われてない変数。ただ時間を図って入れてるだけ
+int	totalMsec;
+int countMsec;
 
 /*
 ==================
 WinMain
-
 ==================
 */
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)
 {
-	char	cwd[MAX_OSPATH];
-	int startTime, endTime;
+	char cwd[MAX_OSPATH];
+	int startTime;
+	int endTime;
 
-	// should never get a previous instance in Win32
+	// Win32で以前のインスタンスを取得することはありません
 	if (hPrevInstance)
 	{
 		return 0;
@@ -599,13 +601,13 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	g_wv.hInstance = hInstance;
 	Q_strncpyz(sys_cmdline, lpCmdLine, sizeof(sys_cmdline));
 
-	// done before Com/Sys_Init since we need this for error output
+	// エラー出力にこれが必要なため、Com / Sys_Initの前に実行します
 	Sys_CreateConsole();
 
-	// no abort/retry/fail errors
+	// 中止/再試行/失敗エラーなし
 	SetErrorMode(SEM_FAILCRITICALERRORS);
 
-	// get the initial time base
+	// 初期タイムベースを取得する
 	Sys_Milliseconds();
 
 	Sys_InitStreamThread();
@@ -616,17 +618,16 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	_getcwd(cwd, sizeof(cwd));
 	Com_Printf("Working directory: %s\n", cwd);
 
-	// hide the early console since we've reached the point where we
-	// have a working graphics subsystems
+	// グラフィックサブシステムが機能するようになったので、初期のコンソールを非表示にします
 	if (!com_dedicated->integer && !com_viewlog->integer)
 	{
 		Sys_ShowConsole(0, qfalse);
 	}
 
-	// main game loop
+	// メインゲームループ
 	while (1)
 	{
-		// if not running as a game client, sleep a bit
+		//ゲームクライアントとして実行されていない場合は、少しスリープしてください
 		if (g_wv.isMinimized || (com_dedicated && com_dedicated->integer))
 		{
 			Sleep(5);
@@ -634,10 +635,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
 		startTime = Sys_Milliseconds();
 
-		// make sure mouse and joystick are only called once a frame
+		// マウスとジョイスティックが1フレームに1回だけ呼び出されることを確認してください
 		IN_Frame();
 
-		// run the game
+		// ゲームを実行する
 		Com_Frame();
 
 		endTime = Sys_Milliseconds();
@@ -645,7 +646,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		countMsec++;
 	}
 
-	// never gets here
+	// ここに来ることはありません
 }
 
 

@@ -19,7 +19,7 @@ along with Foobar; if not, write to the Free Software
 Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
-// common.c -- misc functions used in client and server
+// common.c -- クライアントとサーバーで使用されるその他の関数
 
 #include "../game/q_shared.h"
 #include "qcommon.h"
@@ -43,13 +43,13 @@ int demo_protocols[] =
 int		com_argc;
 char* com_argv[MAX_NUM_ARGVS + 1];
 
-jmp_buf abortframe;		// an ERR_DROP occured, exit the entire frame
+jmp_buf abortframe;	// ERR_DROPが発生しました、フレーム全体を終了します
 
 
 FILE* debuglogfile;
 static fileHandle_t logfile;
-fileHandle_t	com_journalFile;			// events are written here
-fileHandle_t	com_journalDataFile;		// config files are written here
+fileHandle_t com_journalFile; // イベントはここに書かれています
+fileHandle_t com_journalDataFile; // 設定ファイルはここに書かれています
 
 cvar_t* com_viewlog;
 cvar_t* com_speeds;
@@ -57,17 +57,17 @@ cvar_t* com_developer;
 cvar_t* com_dedicated;
 cvar_t* com_timescale;
 cvar_t* com_fixedtime;
-cvar_t* com_dropsim;		// 0.0 to 1.0, simulated packet drops
+cvar_t* com_dropsim; // 0.0〜1.0、シミュレートされたパケットドロップ
 cvar_t* com_journal;
 cvar_t* com_maxfps;
 cvar_t* com_timedemo;
 cvar_t* com_sv_running;
 cvar_t* com_cl_running;
-cvar_t* com_logfile;		// 1 = buffer log, 2 = flush after each print
+cvar_t* com_logfile;// 1 =バッファログ、2 =各印刷後にフラッシュ
 cvar_t* com_showtrace;
 cvar_t* com_version;
 cvar_t* com_blood;
-cvar_t* com_buildScript;	// for automated data building scripts
+cvar_t* com_buildScript;// 自動データ構築スクリプト用
 cvar_t* com_introPlayed;
 cvar_t* cl_paused;
 cvar_t* sv_paused;
@@ -76,19 +76,19 @@ cvar_t* com_cameraMode;
 cvar_t* com_noErrorInterrupt;
 #endif
 
-// com_speeds times
-int		time_game;
-int		time_frontend;		// renderer frontend time
-int		time_backend;		// renderer backend time
+// com_speeds時間
+int time_game;
+int time_frontend; // レンダラーフロントエンド時間
+int time_backend; // レンダラーバックエンド時間
 
-int			com_frameTime;
-int			com_frameMsec;
-int			com_frameNumber;
+int com_frameTime;
+int com_frameMsec;
+int com_frameNumber;
 
-qboolean	com_errorEntered;
-qboolean	com_fullyInitialized;
+qboolean com_errorEntered;
+qboolean com_fullyInitialized;
 
-char	com_errorMessage[MAXPRINTMSG];
+char com_errorMessage[MAXPRINTMSG];
 
 void Com_WriteConfig_f(void);
 void CIN_CloseAllVideos();
@@ -126,10 +126,8 @@ void Com_EndRedirect(void)
 =============
 Com_Printf
 
-Both client and server can use this, and it will output
-to the apropriate place.
-
-A raw string should NEVER be passed as fmt, because of "%f" type crashers.
+クライアントとサーバーの両方がこれを使用でき、適切な場所に出力されます。
+"％f"タイプのクラッシャーがあるため、生の文字列をfmtとして渡してはなりません。
 =============
 */
 void QDECL Com_Printf(const char* fmt, ...)
@@ -150,26 +148,26 @@ void QDECL Com_Printf(const char* fmt, ...)
 			*rd_buffer = 0;
 		}
 		Q_strcat(rd_buffer, rd_buffersize, msg);
-		// TTimo nooo .. that would defeat the purpose
+		// TTimo nooo ..それは目的を打ち負かすでしょう
 			//rd_flush(rd_buffer);			
 			//*rd_buffer = 0;
 		return;
 	}
 
-	// echo to console if we're not a dedicated server
+	// 専用サーバーでない場合は、コンソールにエコーします
 	if (com_dedicated && !com_dedicated->integer)
 	{
 		CL_ConsolePrint(msg);
 	}
 
-	// echo to dedicated console and early console
+	// 専用コンソールと初期のコンソールにエコー
 	Sys_Print(msg);
 
-	// logfile
+	// ログファイル
 	if (com_logfile && com_logfile->integer)
 	{
-		// TTimo: only open the qconsole.log if the filesystem is in an initialized state
-		//   also, avoid recursing in the qconsole.log opening (i.e. if fs_debug is on)
+		// TTimo: ファイルシステムが初期化された状態にある場合にのみqconsole.logを開き、
+		// qconsole.logを開くときに繰り返し発生しないようにします（つまり、fs_debugがオンの場合）
 		if (!logfile && FS_Initialized() && !opening_qconsole)
 		{
 			struct tm* newtime;
@@ -184,11 +182,9 @@ void QDECL Com_Printf(const char* fmt, ...)
 			Com_Printf("logfile opened on %s\n", asctime(newtime));
 			if (com_logfile->integer > 1)
 			{
-				// force it to not buffer so we get valid
-				// data even if we are crashing
+				// バッファリングしないように強制すると、クラッシュしても有効なデータを取得できます
 				FS_ForceFlush(logfile);
 			}
-
 			opening_qconsole = qfalse;
 		}
 		if (logfile && FS_Initialized())
@@ -203,7 +199,7 @@ void QDECL Com_Printf(const char* fmt, ...)
 ================
 Com_DPrintf
 
-A Com_Printf that only shows up if the "developer" cvar is set
+「開発者」cvarが設定されている場合にのみ表示されるCom_Printf
 ================
 */
 void QDECL Com_DPrintf(const char* fmt, ...)
@@ -213,7 +209,7 @@ void QDECL Com_DPrintf(const char* fmt, ...)
 
 	if (!com_developer || !com_developer->integer)
 	{
-		return;			// don't confuse non-developers with techie stuff...
+		return; //非開発者と技術者を混同しないでください...
 	}
 
 	va_start(argptr, fmt);
@@ -227,8 +223,7 @@ void QDECL Com_DPrintf(const char* fmt, ...)
 =============
 Com_Error
 
-Both client and server can use this, and it will
-do the apropriate things.
+クライアントとサーバーの両方がこれを使用でき、適切な処理を実行します。
 =============
 */
 void QDECL Com_Error(int code, const char* fmt, ...)
@@ -241,31 +236,30 @@ void QDECL Com_Error(int code, const char* fmt, ...)
 	#if defined(_WIN32) && defined(_DEBUG)
 	if (code != ERR_DISCONNECT && code != ERR_NEED_CD)
 	{
-		// @pjb: fix a crash if the cvar hadn't even been registered yet
+		// @pjb: cvarがまだ登録されていない場合のクラッシュを修正
 		if (!com_noErrorInterrupt || !com_noErrorInterrupt->integer)
 		{
-			// @pjb: release the mouse so we can debug
+			// @pjb: デバッグできるようにマウスを離します
 			#ifndef WIN8
 			extern void IN_DeactivateMouse(void);
 			IN_DeactivateMouse();
 			#endif
-			// @pjb: canonical way of breaking
+			// @pjb: 破壊の標準的な方法
 			__debugbreak();
 		}
 	}
 	#endif
 
-	// when we are running automated scripts, make sure we
-	// know if anything failed
+	// 自動スクリプトを実行しているときは、何かが失敗したかどうかを確認してください
 	if (com_buildScript && com_buildScript->integer)
 	{
 		code = ERR_FATAL;
 	}
 
-	// make sure we can get at our local stuff
+	// 私たちが地元のものを手に入れることができることを確認してください
 	FS_PureServerSetLoadedPaks("", "");
 
-	// if we are getting a solid stream of ERR_DROP, do an ERR_FATAL
+	// ERR_DROPの安定したストリームを取得している場合は、ERR_FATALを実行します
 	currentTime = Sys_Milliseconds();
 	if (currentTime - lastErrorTime < 100)
 	{
@@ -343,13 +337,12 @@ void QDECL Com_Error(int code, const char* fmt, ...)
 =============
 Com_Quit_f
 
-Both client and server can use this, and it will
-do the apropriate things.
+クライアントとサーバーの両方がこれを使用でき、適切な処理を実行します。
 =============
 */
 void Com_Quit_f(void)
 {
-	// don't try to shutdown if we are in a recursive error
+	// 再帰的なエラーが発生した場合は、シャットダウンを試みないでください
 	if (!com_errorEntered)
 	{
 		SV_Shutdown("Server quit\n");
@@ -367,10 +360,9 @@ void Com_Quit_f(void)
 
 COMMAND LINE FUNCTIONS
 
-+ characters seperate the commandLine string into multiple console
-command lines.
++文字は、コマンドライン文字列を複数のコンソールコマンドラインに区切ります。
 
-All of these are valid:
+これらはすべて有効です。
 
 quake3 +set test blah +map test
 quake3 set test blah+map test
@@ -387,7 +379,7 @@ char* com_consoleLines[MAX_CONSOLE_LINES];
 ==================
 Com_ParseCommandLine
 
-Break it up into multiple console lines
+複数のコンソールラインに分割します
 ==================
 */
 void Com_ParseCommandLine(char* commandLine)
@@ -402,8 +394,7 @@ void Com_ParseCommandLine(char* commandLine)
 		{
 			inq = !inq;
 		}
-		// look for a + seperating character
-		// if commandLine came from a file, we might have real line seperators
+		// commandLineがファイルからのものである場合は、+区切り文字を探します。実際の行区切り文字がある可能性があります
 		if ((*commandLine == '+' && !inq) || *commandLine == '\n' || *commandLine == '\r')
 		{
 			if (com_numConsoleLines == MAX_CONSOLE_LINES)
@@ -423,8 +414,7 @@ void Com_ParseCommandLine(char* commandLine)
 ===================
 Com_SafeMode
 
-Check for "safe" on the command line, which will
-skip loading of q3config.cfg
+コマンドラインで「安全」を確認します。これにより、q3config.cfgの読み込みがスキップされます。
 ===================
 */
 qboolean Com_SafeMode(void)
@@ -449,20 +439,15 @@ qboolean Com_SafeMode(void)
 ===============
 Com_StartupVariable
 
-Searches for command line parameters that are set commands.
-If match is not NULL, only that cvar will be looked for.
-That is necessary because cddir and basedir need to be set
-before the filesystem is started, but all other sets shouls
-be after execing the config and default.
+設定されたコマンドであるコマンドラインパラメータを検索します。
+一致がNULLでない場合、そのcvarのみが検索されます。
+これが必要なのは、ファイルシステムを起動する前にcddirとbasedirを設定する必要があるためですが、
+他のすべての設定は、configとdefaultを実行した後に設定する必要があります。
 ===============
 */
 void Com_StartupVariable(const char* match)
 {
-	int		i;
-	char* s;
-	cvar_t* cv;
-
-	for (i = 0; i < com_numConsoleLines; i++)
+	for (int i = 0; i < com_numConsoleLines; i++)
 	{
 		Cmd_TokenizeString(com_consoleLines[i]);
 		if (strcmp(Cmd_Argv(0), "set"))
@@ -470,44 +455,37 @@ void Com_StartupVariable(const char* match)
 			continue;
 		}
 
-		s = Cmd_Argv(1);
+		char* s = Cmd_Argv(1);
 		if (!match || !strcmp(s, match))
 		{
 			Cvar_Set(s, Cmd_Argv(2));
-			cv = Cvar_Get(s, "", 0);
+			cvar_t* cv = Cvar_Get(s, "", 0);
 			cv->flags |= CVAR_USER_CREATED;
-			//			com_consoleLines[i] = 0;
 		}
 	}
 }
-
 
 /*
 =================
 Com_AddStartupCommands
 
-Adds command line parameters as script statements
-Commands are seperated by + signs
+コマンドラインパラメータをスクリプトステートメントとして追加しますコマンドは+記号で区切られます
 
-Returns qtrue if any late commands were added, which
-will keep the demoloop from immediately starting
+遅いコマンドが追加された場合はqtrueを返します。これにより、デモループがすぐに開始されなくなります。
 =================
 */
 qboolean Com_AddStartupCommands(void)
 {
-	int		i;
-	qboolean	added;
-
-	added = qfalse;
-	// quote every token, so args with semicolons can work
-	for (i = 0; i < com_numConsoleLines; i++)
+	qboolean added = qfalse;
+	// すべてのトークンを引用するので、セミコロン付きの引数が機能します
+	for (int i = 0; i < com_numConsoleLines; i++)
 	{
 		if (!com_consoleLines[i] || !com_consoleLines[i][0])
 		{
 			continue;
 		}
 
-		// set commands won't override menu startup
+		// setコマンドはメニューの起動を上書きしません
 		if (Q_stricmpn(com_consoleLines[i], "set", 3))
 		{
 			added = qtrue;
@@ -572,11 +550,11 @@ Com_StringContains
 */
 char* Com_StringContains(char* str1, char* str2, int casesensitive)
 {
-	int len, i, j;
 
-	len = (int)strlen(str1) - (int)strlen(str2);
-	for (i = 0; i <= len; i++, str1++)
+	int len = (int)strlen(str1) - (int)strlen(str2);
+	for (int i = 0; i <= len; i++, str1++)
 	{
+		int j;
 		for (j = 0; str2[j]; j++)
 		{
 			if (casesensitive)
@@ -2658,7 +2636,6 @@ Com_Init
 */
 void Com_Init(char* commandLine)
 {
-	char* s;
 
 	#ifndef _ARM_
 	Com_Printf("%s %s %s\n", Q3_VERSION, CPUSTRING, __DATE__);
@@ -2671,29 +2648,27 @@ void Com_Init(char* commandLine)
 		Sys_Error("Error during initialization");
 	}
 
-	// bk001129 - do this before anything else decides to push events
+	// bk001129 - 他の何かがイベントをプッシュすることを決定する前にこれを行います
 	Com_InitPushEvent();
 
 	Com_InitSmallZoneMemory();
 	Cvar_Init();
 
-	// prepare enough of the subsystems to handle
-	// cvar and command buffer management
+	// cvarおよびコマンドバッファ管理を処理するのに十分なサブシステムを準備します
 	Com_ParseCommandLine(commandLine);
 
-	//	Swap_Init ();
 	Cbuf_Init();
 
 	Com_InitZoneMemory();
 	Cmd_Init();
 
-	// override anything from the config files with command line args
+	// コマンドライン引数を使用して、構成ファイルからすべてをオーバーライドします
 	Com_StartupVariable(NULL);
 
-	// get the developer cvar set as early as possible
+	// 開発者のcvarをできるだけ早く設定する
 	Com_StartupVariable("developer");
 
-	// done early so bind command exists
+	// 早期に実行されるため、バインドコマンドが存在します
 	CL_InitKeyCommands();
 
 	FS_InitFilesystem();
@@ -2702,7 +2677,7 @@ void Com_Init(char* commandLine)
 
 	Cbuf_AddText("exec default.cfg\n");
 
-	// skip the q3config.cfg if "safe" is on the command line
+	// コマンドラインに「safe」が表示されている場合は、q3config.cfgをスキップしてください
 	if (!Com_SafeMode())
 	{
 		Cbuf_AddText("exec q3config.cfg\n");
@@ -2712,24 +2687,23 @@ void Com_Init(char* commandLine)
 
 	Cbuf_Execute();
 
-	// override anything from the config files with command line args
+	// コマンドライン引数を使用して、構成ファイルからすべてをオーバーライドします
 	Com_StartupVariable(NULL);
 
-	// get dedicated here for proper hunk megs initialization
+	// 適切なハンクメガの初期化のためにここで専用になります
 	#ifdef DEDICATED
 	com_dedicated = Cvar_Get("dedicated", "1", CVAR_ROM);
 	#else
 	com_dedicated = Cvar_Get("dedicated", "0", CVAR_LATCH);
 	#endif
-	// allocate the stack based hunk allocator
+	// スタックベースのハンクアロケータを割り当てます
 	Com_InitHunkMemory();
 
-	// if any archived cvars are modified after this, we will trigger a writing
-	// of the config file
+	// この後にアーカイブされたcvarが変更された場合、構成ファイルの書き込みがトリガーされます
 	cvar_modifiedFlags &= ~CVAR_ARCHIVE;
 
 	//
-	// init commands and vars
+	// initコマンドと変数
 	//
 	com_maxfps = Cvar_Get("com_maxfps", "85", CVAR_ARCHIVE);
 	com_blood = Cvar_Get("com_blood", "1", CVAR_ARCHIVE);
@@ -2776,6 +2750,7 @@ void Com_Init(char* commandLine)
 	Cmd_AddCommand("changeVectors", MSG_ReportChangeVectors_f);
 	Cmd_AddCommand("writeconfig", Com_WriteConfig_f);
 
+	char* s;
 	#ifndef _ARM_
 	s = va("%s %s %s", Q3_VERSION, CPUSTRING, __DATE__);
 	#else
@@ -2784,7 +2759,7 @@ void Com_Init(char* commandLine)
 	com_version = Cvar_Get("version", s, CVAR_ROM | CVAR_SERVERINFO);
 
 	Sys_Init();
-	Netchan_Init(Com_Milliseconds() & 0xffff);	// pick a port value that should be nice and random
+	Netchan_Init(Com_Milliseconds() & 0xffff);	// 素敵でランダムなポート値を選択してください
 	VM_Init();
 	SV_Init();
 
@@ -2795,15 +2770,14 @@ void Com_Init(char* commandLine)
 		Sys_ShowConsole(com_viewlog->integer, qfalse);
 	}
 
-	// set com_frameTime so that if a map is started on the
-	// command line it will still be able to count on com_frameTime
-	// being random enough for a serverid
+	// com_frameTimeを設定して、マップがコマンドラインで開始された場合でも、
+	// com_frameTimeがサーバーIDに対して十分にランダムであることを期待できるようにします。
 	com_frameTime = Com_Milliseconds();
 
-	// add + commands from command line
+	// コマンドラインから+コマンドを追加
 	if (!Com_AddStartupCommands())
 	{
-		// if the user didn't give any commands, run default action
+		// ユーザーがコマンドを入力しなかった場合は、デフォルトのアクションを実行します
 		if (!com_dedicated->integer)
 		{
 			Cbuf_AddText("cinematic idlogo.RoQ\n");
@@ -2815,12 +2789,12 @@ void Com_Init(char* commandLine)
 		}
 	}
 
-	// start in full screen ui mode
+	// フルスクリーンUIモードで開始
 	Cvar_Set("r_uiFullScreen", "1");
 
 	CL_StartHunkUsers();
 
-	// make sure single player is off by default
+	// シングルプレイヤーがデフォルトでオフになっていることを確認してください
 	Cvar_Set("ui_singlePlayerActive", "0");
 
 	com_fullyInitialized = qtrue;
@@ -2831,9 +2805,7 @@ void Com_Init(char* commandLine)
 
 void Com_WriteConfigToFile(const char* filename)
 {
-	fileHandle_t	f;
-
-	f = FS_FOpenFileWrite(filename);
+	fileHandle_t f = FS_FOpenFileWrite(filename);
 	if (!f)
 	{
 		Com_Printf("Couldn't write %s.\n", filename);
@@ -2851,7 +2823,7 @@ void Com_WriteConfigToFile(const char* filename)
 ===============
 Com_WriteConfiguration
 
-Writes key bindings and archived cvars to config file if modified
+変更された場合、キーバインディングとアーカイブされたcvarを設定ファイルに書き込みます
 ===============
 */
 void Com_WriteConfiguration(void)
@@ -2859,8 +2831,8 @@ void Com_WriteConfiguration(void)
 	#ifndef DEDICATED // bk001204
 	cvar_t* fs;
 	#endif
-	// if we are quiting without fully initializing, make sure
-	// we don't write out anything
+
+	//完全に初期化せずに終了する場合は、何も書き出さないようにしてください
 	if (!com_fullyInitialized)
 	{
 		return;
@@ -2874,7 +2846,7 @@ void Com_WriteConfiguration(void)
 
 	Com_WriteConfigToFile("q3config.cfg");
 
-	// bk001119 - tentative "not needed for dedicated"
+	// bk001119 - 暫定的な「専用には必要ありません」
 	#ifndef DEDICATED
 	fs = Cvar_Get("fs_game", "", CVAR_INIT | CVAR_SYSTEMINFO);
 	if (UI_usesUniqueCDKey() && fs && fs->string[0] != 0)
@@ -2893,7 +2865,7 @@ void Com_WriteConfiguration(void)
 ===============
 Com_WriteConfig_f
 
-Write the config file to a specific name
+設定ファイルを特定の名前で書き込みます
 ===============
 */
 void Com_WriteConfig_f(void)
@@ -2922,7 +2894,7 @@ int Com_ModifyMsec(int msec)
 	int		clampTime;
 
 	//
-	// modify time for debugging values
+	// 値をデバッグするための時間を変更する
 	//
 	if (com_fixedtime->integer)
 	{
@@ -2937,7 +2909,7 @@ int Com_ModifyMsec(int msec)
 		msec *= com_timescale->value;
 	}
 
-	// don't let it scale below 1 msec
+	// 1ミリ秒未満にスケーリングしないでください
 	if (msec < 1 && com_timescale->value)
 	{
 		msec = 1;
@@ -2945,9 +2917,8 @@ int Com_ModifyMsec(int msec)
 
 	if (com_dedicated->integer)
 	{
-		// dedicated servers don't want to clamp for a much longer
-		// period, because it would mess up all the client's views
-		// of time.
+		// 専用サーバーは、クライアントの時間のすべてのビューを台無しにするため、
+		//はるかに長い期間クランプすることを望んでいません。
 		if (msec > 500)
 		{
 			Com_Printf("Hitch warning: %i msec frame time\n", msec);
@@ -2957,15 +2928,15 @@ int Com_ModifyMsec(int msec)
 	else
 		if (!com_sv_running->integer)
 		{
-			// clients of remote servers do not want to clamp time, because
-			// it would skew their view of the server's time temporarily
+			// リモートサーバーのクライアントは、
+			// サーバーの時間に対するビューを一時的に歪めるため、時間をクランプすることを望んでいません。
 			clampTime = 5000;
 		}
 		else
 		{
-			// for local single player gaming
-			// we may want to clamp the time to prevent players from
-			// flying off edges when something hitches.
+			// ローカルシングルプレイヤーゲームの場合、
+			// 何かがヒッチハイクしたときにプレイヤーがエッジから飛び出さないように
+			// 時間を制限したい場合があります。
 			clampTime = 200;
 		}
 
@@ -2987,34 +2958,27 @@ void Com_Frame(void)
 	int mid_Msec = 0;
 	int minMsec = 0;
 	static int lastTime;
-	int key;
-
-	int	timeBeforeFirstEvents;
-	int timeBeforeServer;
-	int timeBeforeEvents;
-	int timeBeforeClient;
-	int timeAfter;
 
 	if (setjmp(abortframe))
 	{
-		return;			// an ERR_DROP was thrown
+		return;//ERR_DROPがスローされました
 	}
 
-	// bk001204 - init to zero.
-	//  also:  might be clobbered by `longjmp' or `vfork'
-	timeBeforeFirstEvents = 0;
-	timeBeforeServer = 0;
-	timeBeforeEvents = 0;
-	timeBeforeClient = 0;
-	timeAfter = 0;
+	// bk001204 - ゼロに初期化します。
+	//also:  `longjmp 'または` vfork'によって破壊される可能性があります
+	int timeBeforeFirstEvents = 0;
+	int timeBeforeServer = 0;
+	int timeBeforeEvents = 0;
+	int timeBeforeClient = 0;
+	int timeAfter = 0;
 
-	// 古いネットちゃん暗号化キー
-	key = 0x87243987;
+	//古いネットちゃん暗号化キー
+	int key = 0x87243987;
 
-	// 何か変更があれば設定ファイルを書く
+	//何か変更があれば設定ファイルを書く
 	Com_WriteConfiguration();
 
-	// 「viewlog」が変更されている場合は、ログコンソールを表示または非表示にします
+	//「viewlog」が変更されている場合は、ログコンソールを表示または非表示にします
 	if (com_viewlog->modified)
 	{
 		if (!com_dedicated->value)
@@ -3024,16 +2988,14 @@ void Com_Frame(void)
 		com_viewlog->modified = qfalse;
 	}
 
-	//
-	// メインイベントループ
-	//
+	//メインイベントループ
 	{
 		if (com_speeds->integer)
 		{
 			timeBeforeFirstEvents = Sys_Milliseconds();
 		}
 
-		// 物事が速すぎる場合は、ここでスピンしたいかもしれません
+		//物事が速すぎる場合は、ここでスピンしたいかもしれません
 		if (!com_dedicated->integer && com_maxfps->integer > 0 && !com_timedemo->integer)
 		{
 			minMsec = 1000 / com_maxfps->integer;
@@ -3045,41 +3007,39 @@ void Com_Frame(void)
 
 		do
 		{
-			com_frameTime = Com_EventLoop();
+			com_frameTime = Com_EventLoop();//VM_Callが呼ばれる（cgvm）
 			if (lastTime > com_frameTime)
 			{
-				lastTime = com_frameTime;		// 最初のフレームで可能
+				lastTime = com_frameTime;//最初のフレームで可能
 			}
 			mid_Msec = com_frameTime - lastTime;
-		} 	
-		while (mid_Msec < minMsec);
+		} while (mid_Msec < minMsec);
 
 		Cbuf_Execute();
 
 		lastTime = com_frameTime;
 
-		// mess with msec if needed
+		//必要に応じてミリ秒を台無しにする
 		com_frameMsec = mid_Msec;
 		mid_Msec = Com_ModifyMsec(mid_Msec);
 	}
-	
-	//
-	// サーバ側
-	//
+
+	//サーバ側
 	{
 		if (com_speeds->integer)
 		{
 			timeBeforeServer = Sys_Milliseconds();
 		}
 
+		//VM_Callが呼ばれる（gvm）
 		SV_Frame(mid_Msec);
 
-		// 「専用」が変更されている場合は、クライアントシステムを起動またはシャットダウンします。 
-		// サーバーが起動した後、クライアントが自動接続を試みる前にこれを実行します
+		//「専用」が変更されている場合は、クライアントシステムを起動またはシャットダウンします。 
+		//サーバーが起動した後、クライアントが自動接続を試みる前にこれを実行します
 		if (com_dedicated->modified)
 		{
 			#ifndef WIN8
-			// get the latched value
+			// ラッチされた値を取得します
 			Cvar_Get("dedicated", "0", 0);
 			com_dedicated->modified = qfalse;
 			if (!com_dedicated->integer)
@@ -3097,35 +3057,27 @@ void Com_Frame(void)
 			com_dedicated->integer = 0;
 			com_dedicated->modified = qfalse;
 			#endif
-			}
-
+		}
 	}
-	
-	//
-	// client system
-	//
+
+	//クライアントシステム
 	if (!com_dedicated->integer)
 	{
-		//
-		// run event loop a second time to get server to client packets
-		// without a frame of latency
-		//
+		// イベントループをもう一度実行して、遅延のフレームなしでサーバーからクライアントへのパケットを取得します
 		if (com_speeds->integer)
 		{
 			timeBeforeEvents = Sys_Milliseconds();
 		}
-		Com_EventLoop();
-		Cbuf_Execute();
+		Com_EventLoop();//VM_Callが呼ばれる（cgvm）
+		Cbuf_Execute();//VM_Callが呼ばれる（cgvm）
 
-
-		//
-		// client side
-		//
+		// クライアント側
 		if (com_speeds->integer)
 		{
 			timeBeforeClient = Sys_Milliseconds();
 		}
 
+		//VM_Callが呼ばれる（uivm）
 		CL_Frame(mid_Msec);
 
 		if (com_speeds->integer)
@@ -3134,17 +3086,13 @@ void Com_Frame(void)
 		}
 	}
 
-	//
-	// report timing information
-	//
+	//タイミング情報を報告する
 	if (com_speeds->integer)
 	{
-		int			all, sv, ev, cl;
-
-		all = timeAfter - timeBeforeServer;
-		sv = timeBeforeEvents - timeBeforeServer;
-		ev = timeBeforeServer - timeBeforeFirstEvents + timeBeforeClient - timeBeforeEvents;
-		cl = timeAfter - timeBeforeClient;
+		int all = timeAfter - timeBeforeServer;
+		int sv = timeBeforeEvents - timeBeforeServer;
+		int ev = timeBeforeServer - timeBeforeFirstEvents + timeBeforeClient - timeBeforeEvents;
+		int cl = timeAfter - timeBeforeClient;
 		sv -= time_game;
 		cl -= time_frontend + time_backend;
 
@@ -3152,13 +3100,11 @@ void Com_Frame(void)
 				   com_frameNumber, all, sv, ev, cl, time_game, time_frontend, time_backend);
 	}
 
-	//
-	// trace optimization tracking
-	//
+	// トレース最適化追跡
 	if (com_showtrace->integer)
 	{
-		extern	int c_traces, c_brush_traces, c_patch_traces;
-		extern	int	c_pointcontents;
+		extern int c_traces, c_brush_traces, c_patch_traces;
+		extern int c_pointcontents;
 
 		Com_Printf("%4i traces  (%ib %ip) %4i points\n", c_traces,
 				   c_brush_traces, c_patch_traces, c_pointcontents);
@@ -3168,9 +3114,8 @@ void Com_Frame(void)
 		c_pointcontents = 0;
 	}
 
-	// old net chan encryption key
+	// 古いネットちゃん暗号化キー
 	key = lastTime * 0x87243987;
-
 	com_frameNumber++;
 }
 
@@ -3192,7 +3137,6 @@ void Com_Shutdown(void)
 		FS_FCloseFile(com_journalFile);
 		com_journalFile = 0;
 	}
-
 }
 
 #if !( defined __VECTORC )
@@ -3213,9 +3157,9 @@ void Com_Memset(void* dest, const int val, const size_t count)
 
 typedef enum
 {
-	PRE_READ,									// prefetch assuming that buffer is used for reading only
-	PRE_WRITE,									// prefetch assuming that buffer is used for writing only
-	PRE_READ_WRITE								// prefetch assuming that buffer is used for both reading and writing
+	PRE_READ,//バッファが読み取り専用に使用されると想定したプリフェッチ
+	PRE_WRITE,//バッファが書き込みのみに使用されると想定したプリフェッチ
+	PRE_READ_WRITE//バッファが読み取りと書き込みの両方に使用されることを前提としたプリフェッチ
 } e_prefetch;
 
 void Com_Prefetch(const void* s, const unsigned int bytes, e_prefetch type);
@@ -3235,7 +3179,7 @@ void _copyDWord(unsigned int* dest, const unsigned int constant, const unsigned 
 		jmp		loopu
 		align	16
 		loopu:
-		test[edx + ecx * 4 + 28], ebx		// fetch next block destination to L1 cache
+		test[edx + ecx * 4 + 28], ebx// 次のブロックの宛先をL1キャッシュにフェッチします
 			mov[edx + ecx * 4 + 0], eax
 			mov[edx + ecx * 4 + 4], eax
 			mov[edx + ecx * 4 + 8], eax
@@ -3251,8 +3195,8 @@ void _copyDWord(unsigned int* dest, const unsigned int constant, const unsigned 
 			and ecx, 7
 			jz		outta
 			and ebx, ~7
-			lea		edx, [edx + ebx * 4]				// advance dest pointer
-			test[edx + 0], eax					// fetch destination to L1 cache
+			lea		edx, [edx + ebx * 4]// アドバンスデストポインタ
+			test[edx + 0], eax//宛先をL1キャッシュにフェッチします
 			cmp		ecx, 4
 			jl		skip4
 			mov[edx + 0], eax
@@ -3274,8 +3218,7 @@ void _copyDWord(unsigned int* dest, const unsigned int constant, const unsigned 
 	}
 }
 
-// optimized memory copy routine that handles all alignment
-// cases and block sizes efficiently
+// すべてのアライメントケースとブロックサイズを効率的に処理する最適化されたメモリコピールーチン
 void Com_Memcpy(void* dest, const void* src, const size_t count)
 {
 	Com_Prefetch(src, count, PRE_READ);
@@ -3284,15 +3227,15 @@ void Com_Memcpy(void* dest, const void* src, const size_t count)
 		push	edi
 		push	esi
 		mov		ecx, count
-		cmp		ecx, 0						// count = 0 check (just to be on the safe side)
+		cmp		ecx, 0// count = 0チェック（念のため）
 		je		outta
 		mov		edx, dest
 		mov		ebx, src
-		cmp		ecx, 32						// padding only?
+		cmp		ecx, 32// パディングのみ？
 		jl		padding
 
 		mov		edi, ecx
-		and edi, ~31					// edi = count&~31
+		and edi, ~31// edi = count&~31
 		sub		edi, 32
 
 		align 16
@@ -3318,10 +3261,10 @@ void Com_Memcpy(void* dest, const void* src, const size_t count)
 
 			mov		edi, ecx
 			and edi, ~31
-			add		ebx, edi					// increase src pointer
-			add		edx, edi					// increase dst pointer
-			and ecx, 31					// new count
-			jz		outta					// if count = 0, get outta here
+			add		ebx, edi//srcポインタを増やす
+			add		edx, edi//dstポインタを増やす
+			and ecx, 31// 新しいカウント
+			jz		outta// count = 0の場合、ここから出てください
 
 			padding :
 		cmp		ecx, 16
@@ -3350,19 +3293,19 @@ void Com_Memcpy(void* dest, const void* src, const size_t count)
 			skip8:
 		cmp		ecx, 4
 			jl		skip4
-			mov		eax, dword ptr[ebx]	// here 4-7 bytes
+			mov		eax, dword ptr[ebx]//ここでは4〜7バイト
 			add		ebx, 4
 			sub		ecx, 4
 			mov		dword ptr[edx], eax
 			add		edx, 4
-			skip4:							// 0-3 remaining bytes
+			skip4:// 残りの0〜3バイト
 		cmp		ecx, 2
 			jl		skip2
-			mov		ax, word ptr[ebx]	// two bytes
-			cmp		ecx, 3				// less than 3?
+			mov		ax, word ptr[ebx]//2バイト
+			cmp		ecx, 3//3未満？
 			mov		word ptr[edx], ax
 			jl		outta
-			mov		al, byte ptr[ebx + 2]	// last byte
+			mov		al, byte ptr[ebx + 2]//最後のバイト
 			mov		byte ptr[edx + 2], al
 			jmp		outta
 			skip2 :
@@ -3377,6 +3320,8 @@ void Com_Memcpy(void* dest, const void* src, const size_t count)
 }
 
 //std::memsetの最適化バージョン？、アセンブラで強制的にpushを使わないようにし、すべてレジスタを駆使してやりくりしている
+//どこかのWedの情報では、一部STD関数がLCC殿御感のため使えないとあったけど、その影響で独自に作ってる？
+//上のCom_Memcpy関数では、コメントに最適化と書いている
 void Com_Memset(void* dest, const int val, const size_t count)
 {
 	unsigned int fillval;
@@ -3478,7 +3423,6 @@ void Com_Prefetch(const void* s, const unsigned int bytes, e_prefetch type)
 {
 	// 書き込みバッファのプリフェッチは、プロセッサがその恩恵を受けている場合にのみ実行されます。 
 	// 読み取りおよび読み取り/書き込みプリフェッチは常に実行されます。
-
 	switch (type)
 	{
 		case PRE_WRITE: break;
@@ -3519,14 +3463,13 @@ void Com_Prefetch(const void* s, const unsigned int bytes, e_prefetch type)
 =====================
 Q_acos
 
-the msvc acos doesn't always return a value between -PI and PI:
+msvc acosは、常に-PIとPIの間の値を返すとは限りません。
 
 int i;
 i = 1065353246;
 acos(*(float*) &i) == -1.#IND0
 
-	This should go in q_math but it is too late to add new traps
-	to game and ui
+	これはq_mathに入れる必要がありますが、ゲームとUIに新しいトラップを追加するには遅すぎます
 =====================
 */
 float Q_acos(float c)
@@ -3548,7 +3491,7 @@ float Q_acos(float c)
 
 /*
 ===========================================
-command line completion
+コマンドライン補完
 ===========================================
 */
 
@@ -3567,15 +3510,9 @@ void Field_Clear(field_t * edit)
 static const char* completionString;
 static char shortestMatch[MAX_TOKEN_CHARS];
 static int	matchCount;
-// field we are working on, passed to Field_CompleteCommand (&g_consoleCommand for instance)
+// 作業中のフィールド、Field_CompleteCommandに渡されます (&g_consoleCommand for instance)
 static field_t* completionField;
 
-/*
-===============
-FindMatches
-
-===============
-*/
 static void FindMatches(const char* s)
 {
 	int		i;
@@ -3601,12 +3538,6 @@ static void FindMatches(const char* s)
 	}
 }
 
-/*
-===============
-PrintMatches
-
-===============
-*/
 static void PrintMatches(const char* s)
 {
 	if (!Q_stricmpn(s, shortestMatch, (int)strlen(shortestMatch)))
@@ -3617,13 +3548,10 @@ static void PrintMatches(const char* s)
 
 static void keyConcatArgs(void)
 {
-	int		i;
-	char* arg;
-
-	for (i = 1; i < Cmd_Argc(); i++)
+	for (int i = 1; i < Cmd_Argc(); i++)
 	{
 		Q_strcat(completionField->buffer, sizeof(completionField->buffer), " ");
-		arg = Cmd_Argv(i);
+		char* arg = Cmd_Argv(i);
 		while (*arg)
 		{
 			if (*arg == ' ')
@@ -3643,9 +3571,7 @@ static void keyConcatArgs(void)
 
 static void ConcatRemaining(const char* src, const char* start)
 {
-	char* str;
-
-	str = strstr(src, start);
+	char* str = strstr(src, start);
 	if (!str)
 	{
 		keyConcatArgs();
@@ -3660,18 +3586,16 @@ static void ConcatRemaining(const char* src, const char* start)
 ===============
 Field_CompleteCommand
 
-perform Tab expansion
-NOTE TTimo this was originally client code only
-  moved to common code when writing tty console for *nix dedicated server
+タブ拡張を実行する
+注：TTimoこれは元々クライアントコードでしたが、* nix専用サーバー用のttyコンソールを作成するときにのみ共通コードに移動されました
 ===============
 */
 void Field_CompleteCommand(field_t * field)
 {
-	field_t		temp;
 
 	completionField = field;
 
-	// only look at the first token for completion purposes
+	// 完了のために最初のトークンのみを見てください
 	Cmd_TokenizeString(completionField->buffer);
 
 	completionString = Cmd_Argv(0);
@@ -3692,9 +3616,10 @@ void Field_CompleteCommand(field_t * field)
 
 	if (matchCount == 0)
 	{
-		return;	// no matches
+		return;	//一致するものはありません
 	}
 
+	field_t temp;
 	Com_Memcpy(&temp, completionField, sizeof(field_t));
 
 	if (matchCount == 1)
@@ -3712,14 +3637,14 @@ void Field_CompleteCommand(field_t * field)
 		return;
 	}
 
-	// multiple matches, complete to shortest
+	// 複数の一致、完全から最短
 	Com_sprintf(completionField->buffer, sizeof(completionField->buffer), "\\%s", shortestMatch);
 	completionField->cursor = (int)strlen(completionField->buffer);
 	ConcatRemaining(temp.buffer, completionString);
 
 	Com_Printf("]%s\n", completionField->buffer);
 
-	// run through again, printing matches
+	// もう一度実行し、一致を印刷します
 	Cmd_CommandCompletion(PrintMatches);
 	Cvar_CommandCompletion(PrintMatches);
 }

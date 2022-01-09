@@ -19,7 +19,7 @@ along with Foobar; if not, write to the Free Software
 Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
-// cl_cgame.c  -- client system interaction with client game
+// cl_cgame.c  -- client system interaction with client game(クライアントシステムとクライアントゲームの相互作用)
 
 #include "client.h"
 
@@ -456,7 +456,7 @@ static int	FloatAsInt(float f)
 ====================
 CL_CgameSystemCalls
 
-The cgame module is making a system call
+cgameモジュールがシステムコールを行っています
 ====================
 */
 #define	VMA(x) VM_ArgPtr(args[x])
