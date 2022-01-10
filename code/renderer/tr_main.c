@@ -19,14 +19,14 @@ along with Foobar; if not, write to the Free Software
 Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
-// tr_main.c -- main control flow for each frame
+// tr_main.c -- 各フレームの主制御フロー
 
 #include "tr_local.h"
 #include "tr_state.h"
 #include "tr_layer.h"
 
 
-trGlobals_t		tr;
+trGlobals_t tr;//このゲームで使われるすべてのモデルをこの変数に入れる。
 
 static float	s_flipMatrix[16] = {
 	// convert from our coordinate system (looking down X)
@@ -38,7 +38,7 @@ static float	s_flipMatrix[16] = {
 };
 
 
-refimport_t	ri;
+refimport_t ri;
 
 // entities that will have procedurally generated surfaces will just
 // point at this for their sorting surface

@@ -2152,13 +2152,12 @@ Com_GetRealEvent
 */
 sysEvent_t	Com_GetRealEvent(void)
 {
-	int			r;
-	sysEvent_t	ev;
+	sysEvent_t ev;
 
-	// either get an event from the system or the journal file
+	// システムまたはジャーナルファイルからイベントを取得します
 	if (com_journal->integer == 2)
 	{
-		r = FS_Read(&ev, sizeof(ev), com_journalFile);
+		int r = FS_Read(&ev, sizeof(ev), com_journalFile);
 		if (r != sizeof(ev))
 		{
 			Com_Error(ERR_FATAL, "Error reading from journal file");
@@ -2177,10 +2176,10 @@ sysEvent_t	Com_GetRealEvent(void)
 	{
 		ev = Sys_GetEvent();
 
-		// write the journal value out if needed
+		// 必要に応じてジャーナル値を書き出す
 		if (com_journal->integer == 1)
 		{
-			r = FS_Write(&ev, sizeof(ev), com_journalFile);
+			int r = FS_Write(&ev, sizeof(ev), com_journalFile);
 			if (r != sizeof(ev))
 			{
 				Com_Error(ERR_FATAL, "Error writing to journal file");
@@ -2199,30 +2198,18 @@ sysEvent_t	Com_GetRealEvent(void)
 	return ev;
 }
 
-
-/*
-=================
-Com_InitPushEvent
-=================
-*/
 // bk001129 - added
 void Com_InitPushEvent(void)
 {
-	// clear the static buffer array
-	// this requires SE_NONE to be accepted as a valid but NOP event
+	// 静的バッファ配列をクリアします。
+	//これには、SE_NONEが有効であるがNOPイベントとして受け入れられる必要があります。
 	memset(com_pushedEvents, 0, sizeof(com_pushedEvents));
-	// reset counters while we are at it
-	// beware: GetEvent might still return an SE_NONE from the buffer
+	// 私たちがそれにいる間にカウンターをリセットする
+	// beware: GetEventはまだバッファからSE_NONEを返す可能性があります
 	com_pushedEventsHead = 0;
 	com_pushedEventsTail = 0;
 }
 
-
-/*
-=================
-Com_PushEvent
-=================
-*/
 void Com_PushEvent(sysEvent_t * event)
 {
 	sysEvent_t* ev;
@@ -2233,7 +2220,7 @@ void Com_PushEvent(sysEvent_t * event)
 	if (com_pushedEventsHead - com_pushedEventsTail >= MAX_PUSHED_EVENTS)
 	{
 
-		// don't print the warning constantly, or it can give time for more...
+		// 警告を絶えず印刷しないでください。そうしないと、さらに時間がかかる可能性があります...
 		if (!printedWarning)
 		{
 			printedWarning = qtrue;
@@ -2255,11 +2242,6 @@ void Com_PushEvent(sysEvent_t * event)
 	com_pushedEventsHead++;
 }
 
-/*
-=================
-Com_GetEvent
-=================
-*/
 sysEvent_t	Com_GetEvent(void)
 {
 	if (com_pushedEventsHead > com_pushedEventsTail)
@@ -2270,17 +2252,9 @@ sysEvent_t	Com_GetEvent(void)
 	return Com_GetRealEvent();
 }
 
-/*
-=================
-Com_RunAndTimeServerPacket
-=================
-*/
 void Com_RunAndTimeServerPacket(netadr_t * evFrom, msg_t * buf)
 {
-	int		t1, t2, msec;
-
-	t1 = 0;
-
+	int t1 = 0;
 	if (com_speeds->integer)
 	{
 		t1 = Sys_Milliseconds();
@@ -2290,8 +2264,8 @@ void Com_RunAndTimeServerPacket(netadr_t * evFrom, msg_t * buf)
 
 	if (com_speeds->integer)
 	{
-		t2 = Sys_Milliseconds();
-		msec = t2 - t1;
+		int t2 = Sys_Milliseconds();
+		int msec = t2 - t1;
 		if (com_speeds->integer == 3)
 		{
 			Com_Printf("SV_PacketEvent time: %i\n", msec);
@@ -2369,26 +2343,25 @@ int Com_EventLoop(void)
 				Cbuf_AddText("\n");
 				break;
 			case SE_PACKET:
-				// this cvar allows simulation of connections that
-				// drop a lot of packets.  Note that loopback connections
-				// don't go through here at all.
+				// このcvarを使用すると、大量のパケットをドロップする接続のシミュレーションが可能になります。
+				// (つまり、わざとデバッグのために行う？)
+				// ループバック接続はここではまったく通過しないことに注意してください。
 				if (com_dropsim->value > 0)
 				{
 					static int seed;
 
 					if (Q_random(&seed) < com_dropsim->value)
 					{
-						break;		// drop this packet
+						break;//このパケットをドロップします
 					}
 				}
 
 				evFrom = *(netadr_t*)ev.evPtr;
 				buf.cursize = ev.evPtrLength - sizeof(evFrom);
 
-				// we must copy the contents of the message out, because
-				// the event buffers are only large enough to hold the
-				// exact payload, but channel messages need to be large
-				// enough to hold fragment reassembly
+				// イベントバッファは正確なペイロードを保持するのに十分な大きさであるため、
+				// メッセージの内容をコピーする必要がありますが、
+				// チャネルメッセージはフラグメントの再構築を保持するのに十分な大きさである必要があります
 				if ((unsigned)buf.cursize > buf.maxsize)
 				{
 					Com_Printf("Com_EventLoop: oversize packet\n");
@@ -2406,7 +2379,7 @@ int Com_EventLoop(void)
 				break;
 		}
 
-		// free any block data
+		//ブロックデータを解放する
 		if (ev.evPtr)
 		{
 			Z_Free(ev.evPtr);
@@ -2420,17 +2393,16 @@ int Com_EventLoop(void)
 ================
 Com_Milliseconds
 
-Can be used for profiling, but will be journaled accurately
+プロファイリングに使用できますが、正確にジャーナルされます
 ================
 */
 int Com_Milliseconds(void)
 {
-	sysEvent_t	ev;
+	sysEvent_t ev;
 
-	// get events and push them until we get a null event with the current time
+	// イベントを取得し、現在の時刻でnullイベントを取得するまでそれらをプッシュします
 	do
 	{
-
 		ev = Com_GetRealEvent();
 		if (ev.evType != SE_NONE)
 		{
@@ -2447,8 +2419,7 @@ int Com_Milliseconds(void)
 =============
 Com_Error_f
 
-Just throw a fatal error to
-test error shutdown procedures
+エラーシャットダウン手順をテストするには、致命的なエラーをスローするだけです
 =============
 */
 static void Com_Error_f(void)
@@ -2468,27 +2439,23 @@ static void Com_Error_f(void)
 =============
 Com_Freeze_f
 
-Just freeze in place for a given number of seconds to test
-error recovery
+エラー回復をテストするには、所定の秒数の間その場でフリーズするだけです。
 =============
 */
 static void Com_Freeze_f(void)
 {
-	float	s;
-	int		start, now;
-
 	if (Cmd_Argc() != 2)
 	{
 		Com_Printf("freeze <seconds>\n");
 		return;
 	}
-	s = atof(Cmd_Argv(1));
+	float s = atof(Cmd_Argv(1));
 
-	start = Com_Milliseconds();
+	int start = Com_Milliseconds();
 
 	while (1)
 	{
-		now = Com_Milliseconds();
+		int now = Com_Milliseconds();
 		if ((now - start) * 0.001 > s)
 		{
 			break;
@@ -2500,7 +2467,7 @@ static void Com_Freeze_f(void)
 =================
 Com_Crash_f
 
-A way to force a bus error for development reasons
+開発上の理由でバスエラーを強制する方法
 =================
 */
 static void Com_Crash_f(void)
@@ -2508,9 +2475,10 @@ static void Com_Crash_f(void)
 	*(int*)0 = 0x12345678;
 }
 
-// TTimo: centralizing the cl_cdkey stuff after I discovered a buffer overflow problem with the dedicated server version
-//   not sure it's necessary to have different defaults for regular and dedicated, but I don't want to risk it
-//   https://zerowing.idsoftware.com/bugzilla/show_bug.cgi?id=470
+// TTimo: 専用サーバーバージョンでバッファオーバーフローの問題を発見した後、
+// cl_cdkeyのものを一元化することで、通常と専用で異なるデフォルトを設定する必要
+// があるかどうかはわかりませんが、リスクを冒したくありません。
+// https://zerowing.idsoftware.com/bugzilla/show_bug.cgi?id=470
 #ifndef DEDICATED
 char	cl_cdkey[34] = "                                ";
 #else
@@ -2560,12 +2528,10 @@ Com_AppendCDKey
 */
 void Com_AppendCDKey(const char* filename)
 {
-	fileHandle_t	f;
-	char			buffer[33];
-	char			fbuffer[MAX_OSPATH];
-
+	char fbuffer[MAX_OSPATH];
 	sprintf(fbuffer, "%s/q3key", filename);
 
+	fileHandle_t f;
 	FS_SV_FOpenFileRead(fbuffer, &f);
 	if (!f)
 	{
@@ -2573,6 +2539,7 @@ void Com_AppendCDKey(const char* filename)
 		return;
 	}
 
+	char buffer[33];
 	Com_Memset(buffer, 0, sizeof(buffer));
 
 	FS_Read(buffer, 16, f);
@@ -2589,21 +2556,13 @@ void Com_AppendCDKey(const char* filename)
 }
 
 #ifndef DEDICATED // bk001204
-/*
-=================
-Com_WriteCDKey
-=================
-*/
+
 static void Com_WriteCDKey(const char* filename, const char* ikey)
 {
-	fileHandle_t	f;
-	char			fbuffer[MAX_OSPATH];
-	char			key[17];
-
-
+	char fbuffer[MAX_OSPATH];
 	sprintf(fbuffer, "%s/q3key", filename);
 
-
+	char key[17];
 	Q_strncpyz(key, ikey, 17);
 
 	if (!CL_CDKeyValidate(key, NULL))
@@ -2611,7 +2570,7 @@ static void Com_WriteCDKey(const char* filename, const char* ikey)
 		return;
 	}
 
-	f = FS_SV_FOpenFileWrite(fbuffer);
+	fileHandle_t f = FS_SV_FOpenFileWrite(fbuffer);
 	if (!f)
 	{
 		Com_Printf("Couldn't write %s.\n", filename);
@@ -2623,7 +2582,7 @@ static void Com_WriteCDKey(const char* filename, const char* ikey)
 	FS_Printf(f, "\n// generated by quake, do not modify\r\n");
 	FS_Printf(f, "// Do not give this file to ANYONE.\r\n");
 	FS_Printf(f, "// id Software and Activision will NOT ask you to send this file to them.\r\n");
-
+	
 	FS_FCloseFile(f);
 }
 #endif
@@ -2818,7 +2777,6 @@ void Com_WriteConfigToFile(const char* filename)
 	FS_FCloseFile(f);
 }
 
-
 /*
 ===============
 Com_WriteConfiguration
@@ -2828,10 +2786,6 @@ Com_WriteConfiguration
 */
 void Com_WriteConfiguration(void)
 {
-	#ifndef DEDICATED // bk001204
-	cvar_t* fs;
-	#endif
-
 	//完全に初期化せずに終了する場合は、何も書き出さないようにしてください
 	if (!com_fullyInitialized)
 	{
@@ -2848,7 +2802,7 @@ void Com_WriteConfiguration(void)
 
 	// bk001119 - 暫定的な「専用には必要ありません」
 	#ifndef DEDICATED
-	fs = Cvar_Get("fs_game", "", CVAR_INIT | CVAR_SYSTEMINFO);
+	cvar_t* fs = Cvar_Get("fs_game", "", CVAR_INIT | CVAR_SYSTEMINFO);
 	if (UI_usesUniqueCDKey() && fs && fs->string[0] != 0)
 	{
 		Com_WriteCDKey(fs->string, &cl_cdkey[16]);
@@ -2870,7 +2824,6 @@ Com_WriteConfig_f
 */
 void Com_WriteConfig_f(void)
 {
-	char	filename[MAX_QPATH];
 
 	if (Cmd_Argc() != 2)
 	{
@@ -2878,6 +2831,7 @@ void Com_WriteConfig_f(void)
 		return;
 	}
 
+	char filename[MAX_QPATH];
 	Q_strncpyz(filename, Cmd_Argv(1), sizeof(filename));
 	COM_DefaultExtension(filename, sizeof(filename), ".cfg");
 	Com_Printf("Writing %s.\n", filename);
@@ -2891,8 +2845,6 @@ Com_ModifyMsec
 */
 int Com_ModifyMsec(int msec)
 {
-	int		clampTime;
-
 	//
 	// 値をデバッグするための時間を変更する
 	//
@@ -2915,6 +2867,7 @@ int Com_ModifyMsec(int msec)
 		msec = 1;
 	}
 
+	int clampTime;
 	if (com_dedicated->integer)
 	{
 		// 専用サーバーは、クライアントの時間のすべてのビューを台無しにするため、
@@ -2965,7 +2918,7 @@ void Com_Frame(void)
 	}
 
 	// bk001204 - ゼロに初期化します。
-	//also:  `longjmp 'または` vfork'によって破壊される可能性があります
+	//also: 'longjmp 'または'vfork'によって破壊される可能性があります
 	int timeBeforeFirstEvents = 0;
 	int timeBeforeServer = 0;
 	int timeBeforeEvents = 0;
@@ -3390,30 +3343,41 @@ void Com_Memset(void* dest, const int val, const size_t count)
 
 qboolean Com_Memcmp(const void* src0, const void* src1, const unsigned int count)
 {
-	unsigned int i;
 	// MMXバージョンは誰ですか？
-
 	if (count >= 16)
 	{
 		unsigned int* dw = (unsigned int*)(src0);
 		unsigned int* sw = (unsigned int*)(src1);
 
 		unsigned int nm2 = count / 16;
-		for (i = 0; i < nm2; i += 4)
+		for (unsigned int i = 0; i < nm2; i += 4)
 		{
-			unsigned int tmp = (dw[i + 0] - sw[i + 0]) | (dw[i + 1] - sw[i + 1]) |
-				(dw[i + 2] - sw[i + 2]) | (dw[i + 3] - sw[i + 3]);
+			unsigned int tmp =
+				  (dw[i + 0] - sw[i + 0])
+				| (dw[i + 1] - sw[i + 1])
+				| (dw[i + 2] - sw[i + 2])
+				| (dw[i + 3] - sw[i + 3]);
+
 			if (tmp)
+			{
 				return qfalse;
+			}
 		}
 	}
+
 	if (count & 15)
 	{
 		byte* d = (byte*)src0;
 		byte* s = (byte*)src1;
-		for (i = count & 0xfffffff0; i < count; i++)
+
+		for (unsigned int i = count & 0xfffffff0; i < count; i++)
+		{
 			if (d[i] != s[i])
+			{
 				return qfalse;
+			}
+		}
+
 	}
 
 	return qtrue;
@@ -3433,12 +3397,12 @@ void Com_Prefetch(const void* s, const unsigned int bytes, e_prefetch type)
 			{
 				mov		ebx, s
 				mov		ecx, bytes
-				cmp		ecx, 4096				// 4kBにクランプ(丸める)
+				cmp		ecx, 4096// 4kBにクランプ(丸める)
 				jle		skipClamp
 				mov		ecx, 4096
 				skipClamp:
 				add		ecx, 0x1f
-					shr		ecx, 5					// キャッシュラインの数
+					shr		ecx, 5// キャッシュラインの数
 					jz		skip
 					jmp		loopie
 
@@ -3455,7 +3419,7 @@ void Com_Prefetch(const void* s, const unsigned int bytes, e_prefetch type)
 }
 #endif
 #endif 
-#endif // bk001208 - memset/memcpy assembly, Q_acos needed (RC4)
+#endif // bk001208 - memset / memcpyアセンブリ、Q_acosが必要（RC4）
 //------------------------------------------------------------------------
 
 
@@ -3515,12 +3479,11 @@ static field_t* completionField;
 
 static void FindMatches(const char* s)
 {
-	int		i;
-
 	if (Q_stricmpn(s, completionString, (int)strlen(completionString)))
 	{
 		return;
 	}
+
 	matchCount++;
 	if (matchCount == 1)
 	{
@@ -3528,8 +3491,8 @@ static void FindMatches(const char* s)
 		return;
 	}
 
-	// cut shortestMatch to the amount common with s
-	for (i = 0; s[i]; i++)
+	// shortestMatchをsと共通の量にカットします
+	for (int i = 0; s[i]; i++)
 	{
 		if (tolower(shortestMatch[i]) != tolower(s[i]))
 		{
@@ -3592,7 +3555,6 @@ Field_CompleteCommand
 */
 void Field_CompleteCommand(field_t * field)
 {
-
 	completionField = field;
 
 	// 完了のために最初のトークンのみを見てください
@@ -3605,7 +3567,6 @@ void Field_CompleteCommand(field_t * field)
 	}
 	matchCount = 0;
 	shortestMatch[0] = 0;
-
 	if (strlen(completionString) == 0)
 	{
 		return;

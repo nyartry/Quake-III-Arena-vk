@@ -166,7 +166,7 @@ typedef struct {
 	int		ofsSt;				// texture coords are common for all frames
 	int		ofsXyzNormals;		// numVerts * numFrames
 
-	int		ofsEnd;				// next surface follows
+	int		ofsEnd;				// 次のサーフェイスが続く
 } md3Surface_t;
 
 typedef struct {

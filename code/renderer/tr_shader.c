@@ -22,12 +22,12 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include "tr_local.h"
 #include "tr_state.h"
 
-// tr_shader.c -- this file deals with the parsing and definition of shaders
+// tr_shader.c -- このファイルは、シェーダーの解析と定義を扱います
 
 static char *s_shaderText;
 
-// the shader is parsed into these global variables, then copied into
-// dynamically allocated memory if it is valid.
+// シェーダーはこれらのグローバル変数に解析され、
+//有効な場合は動的に割り当てられたメモリにコピーされます。
 static	shaderStage_t	stages[MAX_SHADER_STAGES];		
 static	shader_t		shader;
 static	texModInfo_t	texMods[MAX_SHADER_STAGES][TR_MAX_TEXMODS];

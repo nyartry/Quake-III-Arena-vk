@@ -19,7 +19,7 @@ along with Foobar; if not, write to the Free Software
 Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 ===========================================================================
 */
-// tr_init.c -- functions that are not called every frame
+// tr_init.c -- すべてのフレームで呼び出されるわけではない関数
 
 #include "tr_local.h"
 #include "tr_layer.h"
@@ -157,8 +157,6 @@ int		max_polyverts;
 // @pjb: ドライバーの選択
 cvar_t* r_driver;
 
-
-
 static void AssertCvarRange(cvar_t* cv, float minVal, float maxVal, qboolean shouldBeIntegral)
 {
 	if (shouldBeIntegral)
@@ -285,15 +283,10 @@ qboolean R_GetModeInfo(int* width, int* height, float* windowAspect, int mode)
 	return qtrue;
 }
 
-/*
-** R_ModeList_f
-*/
 static void R_ModeList_f(void)
 {
-	int i;
-
 	ri.Printf(PRINT_ALL, "\n");
-	for (i = 0; i < s_numVidModes; i++)
+	for (int i = 0; i < s_numVidModes; i++)
 	{
 		ri.Printf(PRINT_ALL, "%s\n", r_vidModes[i].description);
 	}

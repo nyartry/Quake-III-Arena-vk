@@ -1,8 +1,8 @@
-// @pjb: moved these enums here as I will probably want to change them in future
+// @pjb: 将来的に変更したいと思うので、これらの列挙型をここに移動しました
 #ifndef __TR_STATE_H__
 #define __TR_STATE_H__
 
-// @pjb: for use with the graphicsApiLayer_t::SetState API
+// @pjb: graphicsApiLayer_t :: SetStateAPIで使用するため
 typedef enum {
     GLS_SRCBLEND_ZERO						= 0x00000001,
     GLS_SRCBLEND_ONE						= 0x00000002,
