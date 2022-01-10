@@ -148,7 +148,7 @@ qhandle_t RE_RegisterModel(const char* name)
 			strcat(filename, namebuf);
 		}
 
-		unsigned* buf;
+		unsigned* buf = 0;
 		ri.FS_ReadFile(filename, (void**)&buf);
 		if (!buf)
 		{

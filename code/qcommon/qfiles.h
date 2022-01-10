@@ -44,18 +44,19 @@ QVM files
 */
 
 #define	VM_MAGIC	0x12721444
-typedef struct {
-	int		vmMagic;
+typedef struct
+{
+	int vmMagic;
 
-	int		instructionCount;
+	int instructionCount;
 
-	int		codeOffset;
-	int		codeLength;
+	int codeOffset;
+	int codeLength;
 
-	int		dataOffset;
-	int		dataLength;
-	int		litLength;			// ( dataLength - litLength ) should be byteswapped on load
-	int		bssLength;			// zero filled memory appended to datalength
+	int dataOffset;
+	int dataLength;
+	int litLength; // ( dataLength - litLength ) should be byteswapped on load
+	int bssLength; // zero filled memory appended to datalength
 } vmHeader_t;
 
 
@@ -67,20 +68,21 @@ PCX files are used for 8 bit images
 ========================================================================
 */
 
-typedef struct {
-    char	manufacturer;
-    char	version;
-    char	encoding;
-    char	bits_per_pixel;
-    unsigned short	xmin,ymin,xmax,ymax;
-    unsigned short	hres,vres;
-    unsigned char	palette[48];
-    char	reserved;
-    char	color_planes;
-    unsigned short	bytes_per_line;
-    unsigned short	palette_type;
-    char	filler[58];
-    unsigned char	data;			// unbounded
+typedef struct
+{
+	char	manufacturer;
+	char	version;
+	char	encoding;
+	char	bits_per_pixel;
+	unsigned short	xmin, ymin, xmax, ymax;
+	unsigned short	hres, vres;
+	unsigned char	palette[48];
+	char	reserved;
+	char	color_planes;
+	unsigned short	bytes_per_line;
+	unsigned short	palette_type;
+	char	filler[58];
+	unsigned char data;			// unbounded
 } pcx_t;
 
 
@@ -92,15 +94,14 @@ TGA files are used for 24/32 bit images
 ========================================================================
 */
 
-typedef struct _TargaHeader {
+typedef struct _TargaHeader
+{
 	unsigned char 	id_length, colormap_type, image_type;
 	unsigned short	colormap_index, colormap_length;
 	unsigned char	colormap_size;
 	unsigned short	x_origin, y_origin, width, height;
 	unsigned char	pixel_size, attributes;
 } TargaHeader;
-
-
 
 /*
 ========================================================================
@@ -125,17 +126,19 @@ typedef struct _TargaHeader {
 // vertex scales
 #define	MD3_XYZ_SCALE		(1.0/64)
 
-typedef struct md3Frame_s {
-	vec3_t		bounds[2];
-	vec3_t		localOrigin;
-	float		radius;
-	char		name[16];
+typedef struct md3Frame_s
+{
+	vec3_t bounds[2];
+	vec3_t localOrigin;
+	float radius;
+	char name[16];
 } md3Frame_t;
 
-typedef struct md3Tag_s {
-	char		name[MAX_QPATH];	// tag name
-	vec3_t		origin;
-	vec3_t		axis[3];
+typedef struct md3Tag_s
+{
+	char name[MAX_QPATH];	// tag name
+	vec3_t origin;
+	vec3_t axis[3];
 } md3Tag_t;
 
 /*
@@ -148,64 +151,70 @@ typedef struct md3Tag_s {
 ** st				sizeof( md3St_t ) * numVerts
 ** XyzNormals		sizeof( md3XyzNormal_t ) * numVerts * numFrames
 */
-typedef struct {
-	int		ident;				// 
+typedef struct
+{
+	int ident;
 
-	char	name[MAX_QPATH];	// polyset name
+	char name[MAX_QPATH];	// polyset name
 
-	int		flags;
-	int		numFrames;			// all surfaces in a model should have the same
+	int flags;
+	int numFrames;			// all surfaces in a model should have the same
 
-	int		numShaders;			// all surfaces in a model should have the same
-	int		numVerts;
+	int numShaders;			// all surfaces in a model should have the same
+	int numVerts;
 
-	int		numTriangles;
-	int		ofsTriangles;
+	int numTriangles;
+	int ofsTriangles;
 
-	int		ofsShaders;			// offset from start of md3Surface_t
-	int		ofsSt;				// texture coords are common for all frames
-	int		ofsXyzNormals;		// numVerts * numFrames
+	int ofsShaders;			// offset from start of md3Surface_t
+	int ofsSt;				// texture coords are common for all frames
+	int ofsXyzNormals;		// numVerts * numFrames
 
-	int		ofsEnd;				// 次のサーフェイスが続く
+	int ofsEnd;				// 次のサーフェイスが続く
 } md3Surface_t;
 
-typedef struct {
-	char			name[MAX_QPATH];
-	int				shaderIndex;	// for in-game use
+typedef struct
+{
+	char name[MAX_QPATH];
+	int shaderIndex;	// for in-game use
 } md3Shader_t;
 
-typedef struct {
-	int			indexes[3];
+typedef struct
+{
+	int indexes[3];
 } md3Triangle_t;
 
-typedef struct {
-	float		st[2];
+typedef struct
+{
+	float st[2];
 } md3St_t;
 
-typedef struct {
-	short		xyz[3];
-	short		normal;
+typedef struct
+{
+	short xyz[3];
+	short normal;
 } md3XyzNormal_t;
 
-typedef struct {
-	int			ident;
-	int			version;
+typedef struct
+{
+	int ident;
+	int version;
 
-	char		name[MAX_QPATH];	// model name
+	char name[MAX_QPATH]; //モデル名
 
-	int			flags;
+	int flags;
 
-	int			numFrames;
-	int			numTags;			
-	int			numSurfaces;
+	int numFrames;
+	int numTags;
+	int numSurfaces;
 
-	int			numSkins;
+	int numSkins;
 
-	int			ofsFrames;			// offset for first frame
-	int			ofsTags;			// numFrames * numTags
-	int			ofsSurfaces;		// first surface, others follow
+	int ofsFrames; // 最初のフレームのオフセット
+	int ofsTags; // numFrames * numTags
+	int ofsSurfaces; // 最初の表面、他の人が続く
 
-	int			ofsEnd;				// end of file
+	int ofsEnd; // ファイルの終わり
 } md3Header_t;
 
 /*
@@ -220,83 +229,89 @@ MD4 file format
 #define MD4_VERSION			1
 #define	MD4_MAX_BONES		128
 
-typedef struct {
-	int			boneIndex;		// these are indexes into the boneReferences,
-	float		   boneWeight;		// not the global per-frame bone list
-	vec3_t		offset;
+typedef struct
+{
+	int boneIndex; // これらはboneReferencesへのインデックスです。
+	float boneWeight; // グローバルなフレームごとのボーンリストではありません
+	vec3_t offset;
 } md4Weight_t;
 
-typedef struct {
-	vec3_t		normal;
-	vec2_t		texCoords;
-	int			numWeights;
-	md4Weight_t	weights[1];		// variable sized
+typedef struct
+{
+	vec3_t normal;
+	vec2_t texCoords;
+	int numWeights;
+	md4Weight_t weights[1]; // 可変サイズ
 } md4Vertex_t;
 
-typedef struct {
-	int			indexes[3];
+typedef struct
+{
+	int indexes[3];
 } md4Triangle_t;
 
-typedef struct {
-	int			ident;
+typedef struct
+{
+	int ident;
 
-	char		name[MAX_QPATH];	// polyset name
-	char		shader[MAX_QPATH];
-	int			shaderIndex;		// for in-game use
+	char name[MAX_QPATH]; // ポリセット名
+	char shader[MAX_QPATH];
+	int shaderIndex; // ゲーム内で使用する場合
 
-	int			ofsHeader;			// this will be a negative number
+	int ofsHeader; // これは負の数になります
 
-	int			numVerts;
-	int			ofsVerts;
+	int numVerts;
+	int ofsVerts;
 
-	int			numTriangles;
-	int			ofsTriangles;
+	int numTriangles;
+	int ofsTriangles;
 
-	// Bone references are a set of ints representing all the bones
-	// present in any vertex weights for this surface.  This is
-	// needed because a model may have surfaces that need to be
-	// drawn at different sort times, and we don't want to have
-	// to re-interpolate all the bones for each surface.
-	int			numBoneReferences;
-	int			ofsBoneReferences;
+	//ボーン参照は、このサーフェスの頂点ウェイトに存在するすべてのボーンを表すintのセットです。 
+	//これが必要なのは、モデルに異なるソート時間で描画する必要のあるサーフェスが含まれている可能性があり、
+	//各サーフェスのすべてのボーンを再補間する必要がないためです。
+	int numBoneReferences;
+	int ofsBoneReferences;
 
-	int			ofsEnd;				// next surface follows
+	int ofsEnd; // 次の表面が続く
 } md4Surface_t;
 
-typedef struct {
-	float		matrix[3][4];
+typedef struct
+{
+	float matrix[3][4];
 } md4Bone_t;
 
-typedef struct {
-	vec3_t		bounds[2];			// bounds of all surfaces of all LOD's for this frame
-	vec3_t		localOrigin;		// midpoint of bounds, used for sphere cull
-	float		radius;				// dist from localOrigin to corner
-	md4Bone_t	bones[1];			// [numBones]
+typedef struct
+{
+	vec3_t bounds[2]; // このフレームのすべてのLODのすべてのサーフェスの境界
+	vec3_t localOrigin;	//球体のカリングに使用される境界の中点
+	float radius; // localOriginからコーナーまでの距離
+	md4Bone_t bones[1]; // [numBones]
 } md4Frame_t;
 
-typedef struct {
-	int			numSurfaces;
-	int			ofsSurfaces;		// first surface, others follow
-	int			ofsEnd;				// next lod follows
+typedef struct
+{
+	int numSurfaces;
+	int ofsSurfaces; // 最初の表面、他の人が続く
+	int ofsEnd; // 次のlodが続きます
 } md4LOD_t;
 
-typedef struct {
-	int			ident;
-	int			version;
+typedef struct
+{
+	int ident;
+	int version;
 
-	char		name[MAX_QPATH];	// model name
+	char name[MAX_QPATH]; // model name
 
 	// frames and bones are shared by all levels of detail
-	int			numFrames;
-	int			numBones;
-	int			ofsBoneNames;		// char	name[ MAX_QPATH ]
-	int			ofsFrames;			// md4Frame_t[numFrames]
+	int numFrames;
+	int numBones;
+	int ofsBoneNames; // char	name[ MAX_QPATH ]
+	int ofsFrames; // md4Frame_t[numFrames]
 
 	// each level of detail has completely separate sets of surfaces
-	int			numLODs;
-	int			ofsLODs;
+	int numLODs;
+	int ofsLODs;
 
-	int			ofsEnd;				// end of file
+	int ofsEnd; // end of file
 } md4Header_t;
 
 
@@ -308,9 +323,8 @@ typedef struct {
 ==============================================================================
 */
 
-
 #define BSP_IDENT	(('P'<<24)+('S'<<16)+('B'<<8)+'I')
-		// little-endian "IBSP"
+// little-endian "IBSP"
 
 #define BSP_VERSION			46
 
@@ -359,8 +373,9 @@ typedef struct {
 //=============================================================================
 
 
-typedef struct {
-	int		fileofs, filelen;
+typedef struct
+{
+	int fileofs, filelen;
 } lump_t;
 
 #define	LUMP_ENTITIES		0
@@ -382,79 +397,89 @@ typedef struct {
 #define	LUMP_VISIBILITY		16
 #define	HEADER_LUMPS		17
 
-typedef struct {
-	int			ident;
-	int			version;
-
-	lump_t		lumps[HEADER_LUMPS];
+typedef struct
+{
+	int ident;
+	int version;
+	lump_t lumps[HEADER_LUMPS];
 } dheader_t;
 
-typedef struct {
-	float		mins[3], maxs[3];
-	int			firstSurface, numSurfaces;
-	int			firstBrush, numBrushes;
+typedef struct
+{
+	float mins[3], maxs[3];
+	int firstSurface, numSurfaces;
+	int firstBrush, numBrushes;
 } dmodel_t;
 
-typedef struct {
-	char		shader[MAX_QPATH];
-	int			surfaceFlags;
-	int			contentFlags;
+typedef struct
+{
+	char shader[MAX_QPATH];
+	int surfaceFlags;
+	int contentFlags;
 } dshader_t;
 
 // planes x^1 is allways the opposite of plane x
 
-typedef struct {
-	float		normal[3];
-	float		dist;
+typedef struct
+{
+	float normal[3];
+	float dist;
 } dplane_t;
 
-typedef struct {
-	int			planeNum;
-	int			children[2];	// negative numbers are -(leafs+1), not nodes
-	int			mins[3];		// for frustom culling
-	int			maxs[3];
+typedef struct
+{
+	int planeNum;
+	int children[2];	// negative numbers are -(leafs+1), not nodes
+	int mins[3];		// for frustom culling
+	int maxs[3];
 } dnode_t;
 
-typedef struct {
-	int			cluster;			// -1 = opaque cluster (do I still store these?)
-	int			area;
+typedef struct
+{
+	int cluster;			// -1 = opaque cluster (do I still store these?)
+	int area;
 
-	int			mins[3];			// for frustum culling
-	int			maxs[3];
+	int mins[3];			// for frustum culling
+	int maxs[3];
 
-	int			firstLeafSurface;
-	int			numLeafSurfaces;
+	int firstLeafSurface;
+	int numLeafSurfaces;
 
-	int			firstLeafBrush;
-	int			numLeafBrushes;
+	int firstLeafBrush;
+	int numLeafBrushes;
 } dleaf_t;
 
-typedef struct {
-	int			planeNum;			// positive plane side faces out of the leaf
-	int			shaderNum;
+typedef struct
+{
+	int planeNum;			// positive plane side faces out of the leaf
+	int shaderNum;
 } dbrushside_t;
 
-typedef struct {
-	int			firstSide;
-	int			numSides;
-	int			shaderNum;		// the shader that determines the contents flags
+typedef struct
+{
+	int firstSide;
+	int numSides;
+	int shaderNum;		// the shader that determines the contents flags
 } dbrush_t;
 
-typedef struct {
-	char		shader[MAX_QPATH];
-	int			brushNum;
-	int			visibleSide;	// the brush side that ray tests need to clip against (-1 == none)
+typedef struct
+{
+	char shader[MAX_QPATH];
+	int brushNum;
+	int visibleSide;	// the brush side that ray tests need to clip against (-1 == none)
 } dfog_t;
 
-typedef struct {
-	vec3_t		xyz;
-	float		st[2];
-	float		lightmap[2];
-	vec3_t		normal;
-	byte		color[4];
+typedef struct
+{
+	vec3_t xyz;
+	float st[2];
+	float lightmap[2];
+	vec3_t normal;
+	byte color[4];
 } drawVert_t;
 
-typedef enum {
+typedef enum
+{
 	MST_BAD,
 	MST_PLANAR,
 	MST_PATCH,
@@ -462,26 +487,28 @@ typedef enum {
 	MST_FLARE
 } mapSurfaceType_t;
 
-typedef struct {
-	int			shaderNum;
-	int			fogNum;
-	int			surfaceType;
+typedef struct
+{
+	int shaderNum;
+	int fogNum;
+	int surfaceType;
 
-	int			firstVert;
-	int			numVerts;
+	int firstVert;
+	int numVerts;
 
-	int			firstIndex;
-	int			numIndexes;
+	int firstIndex;
+	int numIndexes;
 
-	int			lightmapNum;
-	int			lightmapX, lightmapY;
-	int			lightmapWidth, lightmapHeight;
+	int lightmapNum;
+	int lightmapX;
+	int lightmapY;
+	int lightmapWidth, lightmapHeight;
 
-	vec3_t		lightmapOrigin;
-	vec3_t		lightmapVecs[3];	// for patches, [0] and [1] are lodbounds
+	vec3_t lightmapOrigin;
+	vec3_t lightmapVecs[3];	// for patches, [0] and [1] are lodbounds
 
-	int			patchWidth;
-	int			patchHeight;
+	int patchWidth;
+	int patchHeight;
 } dsurface_t;
 
 

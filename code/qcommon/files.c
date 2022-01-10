@@ -1440,6 +1440,7 @@ int FS_Read(void* buffer, int len, fileHandle_t f)
 	buf = (byte*)buffer;
 	fs_readCount += len;
 
+	//Zipでない場合（このゲームでは一回だけ、Zipでないファイルをロードしている。それ以降はずっとZipファイルが読み込まれてくる）
 	if (fsh[f].zipFile == qfalse)
 	{
 		remaining = len;
@@ -1448,13 +1449,14 @@ int FS_Read(void* buffer, int len, fileHandle_t f)
 		{
 			block = remaining;
 			read = fread(buf, 1, block, fsh[f].handleFiles.file.o);
+
+			//０が返されると不具合の可能性がある
 			if (read == 0)
 			{
-				// we might have been trying to read from a CD, which
-				// sometimes returns a 0 read on windows
+				// CDから読み取ろうとしていた可能性がありますが、Windowsで0の読み取りが返されることがあります
 				if (!tries)
 				{
-					tries = 1;
+					tries = 1;//TODO:１回だけ猶予が与えられてる感じ？（２回めからエラー扱い）
 				}
 				else
 				{
@@ -1462,7 +1464,7 @@ int FS_Read(void* buffer, int len, fileHandle_t f)
 				}
 			}
 
-			if (read == ~0U)
+			if (read == ~0U)//『~0U』→『11111111111111111111111111111111』
 			{
 				Com_Error(ERR_FATAL, "FS_Read: -1 bytes read");
 			}
@@ -1474,6 +1476,7 @@ int FS_Read(void* buffer, int len, fileHandle_t f)
 	}
 	else
 	{
+		//Zipだった場合（ほぼこっちが使われてる）
 		return unzReadCurrentFile(fsh[f].handleFiles.file.z, buffer, len);
 	}
 }
@@ -1714,10 +1717,6 @@ nullバッファは、ロードせずにファイルの長さを返すだけで�
 */
 int FS_ReadFile(const char* qpath, void** buffer)
 {
-	fileHandle_t	h;
-	byte* buf;
-	qboolean		isConfig;
-	int				len;
 
 	if (!fs_searchpaths)
 	{
@@ -1729,40 +1728,42 @@ int FS_ReadFile(const char* qpath, void** buffer)
 		Com_Error(ERR_FATAL, "FS_ReadFile with empty name\n");
 	}
 
-	buf = NULL;	// quiet compiler warning
 
-	// if this is a .cfg file and we are playing back a journal, read
-	// it from the journal file
+	qboolean isConfig = qfalse;
+
+	// これが.cfgファイルであり、ジャーナルを再生している場合は、ジャーナルファイルから読み取ります。
 	if (strstr(qpath, ".cfg"))
 	{
 		isConfig = qtrue;
 		if (com_journal && com_journal->integer == 2)
 		{
-			int		r;
-
 			Com_DPrintf("Loading %s from journal file.\n", qpath);
-			r = FS_Read(&len, sizeof(len), com_journalDataFile);
+
+			int len;
+			int r = FS_Read(&len, sizeof(len), com_journalDataFile);
 			if (r != sizeof(len))
 			{
 				if (buffer != NULL) *buffer = NULL;
 				return -1;
 			}
-			// if the file didn't exist when the journal was created
+			
+			// ジャーナルの作成時にファイルが存在しなかった場合
 			if (!len)
 			{
 				if (buffer == NULL)
 				{
-					return 1;			// hack for old journal files
+					return 1; // 古いジャーナルファイルをハックする
 				}
 				*buffer = NULL;
 				return -1;
 			}
+			
 			if (buffer == NULL)
 			{
 				return len;
 			}
 
-			buf = Hunk_AllocateTempMemory(len + 1);
+			byte* buf = Hunk_AllocateTempMemory(len + 1);
 			*buffer = buf;
 
 			r = FS_Read(buf, len, com_journalDataFile);
@@ -1774,26 +1775,23 @@ int FS_ReadFile(const char* qpath, void** buffer)
 			fs_loadCount++;
 			fs_loadStack++;
 
-			// guarantee that it will have a trailing 0 for string operations
+			//文字列操作の末尾が0になることを保証します
 			buf[len] = 0;
 
 			return len;
 		}
 	}
-	else
-	{
-		isConfig = qfalse;
-	}
 
-	// look for it in the filesystem or pack files
-	len = FS_FOpenFileRead(qpath, &h, qfalse);
+	// ファイルシステムまたはパックファイルでそれを探します
+	fileHandle_t h;
+	int len = FS_FOpenFileRead(qpath, &h, qfalse);
 	if (h == 0)
 	{
 		if (buffer)
 		{
 			*buffer = NULL;
 		}
-		// if we are journalling and it is a config file, write a zero to the journal file
+		// ジャーナリングを行っていて、それが構成ファイルである場合は、ジャーナルファイルにゼロを書き込みます
 		if (isConfig && com_journal && com_journal->integer == 1)
 		{
 			Com_DPrintf("Writing zero for %s to journal file.\n", qpath);
@@ -1806,6 +1804,7 @@ int FS_ReadFile(const char* qpath, void** buffer)
 
 	if (!buffer)
 	{
+		// 上記の処置とほぼ同じ処理
 		if (isConfig && com_journal && com_journal->integer == 1)
 		{
 			Com_DPrintf("Writing len for %s to journal file.\n", qpath);
@@ -1819,16 +1818,16 @@ int FS_ReadFile(const char* qpath, void** buffer)
 	fs_loadCount++;
 	fs_loadStack++;
 
-	buf = Hunk_AllocateTempMemory(len + 1);
+	byte* buf = Hunk_AllocateTempMemory(len + 1);
 	*buffer = buf;
 
 	FS_Read(buf, len, h);
 
-	// guarantee that it will have a trailing 0 for string operations
+	// 文字列操作の末尾が0になることを保証します
 	buf[len] = 0;
 	FS_FCloseFile(h);
 
-	// if we are journalling and it is a config file, write it to the journal file
+	// ジャーナリングを行っていて、それが構成ファイルである場合は、ジャーナルファイルに書き込みます
 	if (isConfig && com_journal && com_journal->integer == 1)
 	{
 		Com_DPrintf("Writing %s to journal file.\n", qpath);
@@ -1836,6 +1835,7 @@ int FS_ReadFile(const char* qpath, void** buffer)
 		FS_Write(buf, len, com_journalDataFile);
 		FS_Flush(com_journalDataFile);
 	}
+
 	return len;
 }
 

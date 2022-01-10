@@ -1650,10 +1650,6 @@ Com_InitZoneMemory
 */
 void Com_InitHunkMemory(void)
 {
-	cvar_t* cv;
-	size_t nMinAlloc;
-	char* pMsg = NULL;
-
 	// ファイルシステムが一時ブロックを割り当て、「解放」していないことを確認します。
 	// これにより、異なるメモリシステムを使用するファイルシステムで冗長ルーチンを使用せずに、
 	// 構成ファイルと製品IDファイル（ジャーナルファイルも）をファイルシステムでロードできます。
@@ -1662,10 +1658,12 @@ void Com_InitHunkMemory(void)
 		Com_Error(ERR_FATAL, "Hunk initialization failed. File system load stack not zero");
 	}
 
-	// allocate the stack based hunk allocator
-	cv = Cvar_Get("com_hunkMegs", DEF_COMHUNKMEGS, CVAR_LATCH | CVAR_ARCHIVE);
+	// スタックベースのハンクアロケータを割り当てます
+	cvar_t* cv = Cvar_Get("com_hunkMegs", DEF_COMHUNKMEGS, CVAR_LATCH | CVAR_ARCHIVE);
 
-	// if we are not dedicated min allocation is 56, otherwise min is 1
+	// 専用でない場合、最小割り当ては56です。それ以外の場合、最小は1です。
+	size_t nMinAlloc;
+	char* pMsg = NULL;
 	if (com_dedicated && com_dedicated->integer)
 	{
 		nMinAlloc = MIN_DEDICATED_COMHUNKMEGS;
@@ -1687,14 +1685,13 @@ void Com_InitHunkMemory(void)
 		s_hunkTotal = cv->integer * 1024 * 1024;
 	}
 
-
-	// bk001205 - was malloc
+	// bk001205 - mallocでした
 	s_hunkData = calloc(s_hunkTotal + 31, 1);
 	if (!s_hunkData)
 	{
 		Com_Error(ERR_FATAL, "Hunk data failed to allocate %i megs", s_hunkTotal / (1024 * 1024));
 	}
-	// cacheline align
+	// cacheline 整列
 	s_hunkData = (byte*)(((size_t)s_hunkData + 31) & ~31);
 	Hunk_Clear();
 
@@ -1715,10 +1712,8 @@ Hunk_MemoryRemaining
 */
 size_t	Hunk_MemoryRemaining(void)
 {
-	size_t		low, high;
-
-	low = hunk_low.permanent > hunk_low.temp ? hunk_low.permanent : hunk_low.temp;
-	high = hunk_high.permanent > hunk_high.temp ? hunk_high.permanent : hunk_high.temp;
+	size_t low = hunk_low.permanent > hunk_low.temp ? hunk_low.permanent : hunk_low.temp;
+	size_t high = hunk_high.permanent > hunk_high.temp ? hunk_high.permanent : hunk_high.temp;
 
 	return s_hunkTotal - (low + high);
 }
@@ -1727,7 +1722,7 @@ size_t	Hunk_MemoryRemaining(void)
 ===================
 Hunk_SetMark
 
-The server calls this after the level and game VM have been loaded
+レベルとゲームVMがロードされた後、サーバーはこれを呼び出します
 ===================
 */
 void Hunk_SetMark(void)
@@ -1740,7 +1735,7 @@ void Hunk_SetMark(void)
 =================
 Hunk_ClearToMark
 
-The client calls this before starting a vid_restart or snd_restart
+クライアントは、vid_restartまたはsnd_restartを開始する前にこれを呼び出します
 =================
 */
 void Hunk_ClearToMark(void)
@@ -1771,7 +1766,7 @@ void SV_ShutdownGameProgs(void);
 =================
 Hunk_Clear
 
-The server calls this before shutting down or loading a new map
+サーバーは、シャットダウンまたは新しいマップをロードする前にこれを呼び出します
 =================
 */
 void Hunk_Clear(void)
@@ -1807,20 +1802,17 @@ void Hunk_Clear(void)
 
 static void Hunk_SwapBanks(void)
 {
-	hunkUsed_t* swap;
-
-	// can't swap banks if there is any temp already allocated
+	// すでに割り当てられている臨時雇用者がいる場合、銀行を交換することはできません
 	if (hunk_temp->temp != hunk_temp->permanent)
 	{
 		return;
 	}
 
-	// if we have a larger highwater mark on this side, start making
-	// our permanent allocations here and use the other side for temp
+	// この側に大きな最高水準点がある場合は、ここで永続的な割り当てを開始し、反対側を一時的に使用します
 	if (hunk_temp->tempHighwater - hunk_temp->permanent >
 		hunk_permanent->tempHighwater - hunk_permanent->permanent)
 	{
-		swap = hunk_temp;
+		hunkUsed_t* swap = hunk_temp;
 		hunk_temp = hunk_permanent;
 		hunk_permanent = swap;
 	}
@@ -1830,7 +1822,7 @@ static void Hunk_SwapBanks(void)
 =================
 Hunk_Alloc
 
-Allocate permanent (until the hunk is cleared) memory
+永続的な（ハンクがクリアされるまで）メモリを割り当てます
 =================
 */
 #ifdef HUNK_DEBUG
@@ -1916,20 +1908,16 @@ void* Hunk_Alloc(size_t size, ha_pref preference)
 =================
 Hunk_AllocateTempMemory
 
-This is used by the file loading system.
-Multiple files can be loaded in temporary memory.
-When the files-in-use count reaches zero, all temp memory will be deleted
+これは、ファイル読み込みシステムによって使用されます。
+複数のファイルを一時メモリにロードできます。
+使用中のファイル数がゼロになると、すべての一時メモリが削除されます
 =================
 */
 void* Hunk_AllocateTempMemory(int size)
 {
-	void* buf;
-	hunkHeader_t* hdr;
-
-	// return a Z_Malloc'd block if the hunk has not been initialized
-	// this allows the config and product id files ( journal files too ) to be loaded
-	// by the file system without redunant routines in the file system utilizing different 
-	// memory systems
+	//ハンクが初期化されていない場合はZ_Mallocされたブロックを返します。
+	//これにより、異なるメモリシステムを使用するファイルシステムで冗長ルーチンを使用せずに、
+	//構成ファイルと製品IDファイル（ジャーナルファイルも）をファイルシステムでロードできます。
 	if (s_hunkData == NULL)
 	{
 		return Z_Malloc(size);
@@ -1944,6 +1932,7 @@ void* Hunk_AllocateTempMemory(int size)
 		Com_Error(ERR_DROP, "Hunk_AllocateTempMemory: failed on %i", size);
 	}
 
+	void* buf;
 	if (hunk_temp == &hunk_low)
 	{
 		buf = (void*)(s_hunkData + hunk_temp->temp);
@@ -1960,13 +1949,13 @@ void* Hunk_AllocateTempMemory(int size)
 		hunk_temp->tempHighwater = hunk_temp->temp;
 	}
 
-	hdr = (hunkHeader_t*)buf;
+	hunkHeader_t* hdr = (hunkHeader_t*)buf;
 	buf = (void*)(hdr + 1);
 
 	hdr->magic = HUNK_MAGIC;
 	hdr->size = size;
 
-	// don't bother clearing, because we are going to load a file over it
+	// ファイルをロードするので、わざわざクリアしないでください
 	return buf;
 }
 
