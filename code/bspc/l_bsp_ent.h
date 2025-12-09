@@ -56,3 +56,4 @@ qboolean ParseEntity(script_t *script);
 epair_t *ParseEpair(script_t *script);
 void PrintEntity(entity_t *ent);
 
+

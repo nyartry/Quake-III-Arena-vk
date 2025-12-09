@@ -1203,3 +1203,4 @@ void RB_CalcDiffuseColor( unsigned char *colors )
 	}
 }
 
+

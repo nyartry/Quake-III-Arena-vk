@@ -1639,3 +1639,4 @@ void S_FreeOldestSound() {
 	sfx->inMemory = qfalse;
 	sfx->soundData = NULL;
 }
+

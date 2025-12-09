@@ -17,3 +17,4 @@ HWND D3DWnd_GetWindowHandle( void );
 #endif
 
 #endif
+

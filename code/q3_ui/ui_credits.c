@@ -127,3 +127,4 @@ void UI_CreditMenu( void ) {
 	s_credits.menu.fullscreen = qtrue;
 	UI_PushMenu ( &s_credits.menu );
 }
+

@@ -340,3 +340,4 @@ void UI_RemoveBotsMenu( void ) {
 	UI_RemoveBotsMenu_Init();
 	UI_PushMenu( &removeBotsMenuInfo.menu );
 }
+

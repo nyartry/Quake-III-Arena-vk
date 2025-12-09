@@ -878,3 +878,4 @@ void VM_Compile(vm_t* vm, vmHeader_t* header)
 {
 }
 #endif // DLL_ONLY
+

@@ -178,3 +178,4 @@ void 	GetVectorForKey (entity_t *ent, char *key, vec3_t vec)
 }
 
 
+

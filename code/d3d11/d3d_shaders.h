@@ -13,3 +13,4 @@ struct d3dVertexShaderBlob_t
 
 ID3D11PixelShader* LoadPixelShader( const char* name );
 ID3D11VertexShader* LoadVertexShader( const char* name, d3dVertexShaderBlob_t* blobOut );
+

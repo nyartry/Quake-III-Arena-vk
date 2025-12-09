@@ -892,3 +892,4 @@ void RB_StageIteratorSky( void ) {
 	backEnd.skyRenderedThisView = qtrue;
 }
 
+

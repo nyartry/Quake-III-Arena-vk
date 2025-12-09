@@ -96,3 +96,4 @@ void Q2_PrintBSPFileSizes(void);
 void Q2_ParseEntities(void);
 void Q2_UnparseEntities(void);
 
+

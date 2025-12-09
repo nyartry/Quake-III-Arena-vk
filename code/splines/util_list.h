@@ -344,3 +344,4 @@ inline void idList<type>::Sort( cmp_t *compare ) {
 }
 
 #endif /* !__UTIL_LIST_H__ */
+

@@ -59,3 +59,4 @@ void D3DDrv_DebugDrawPolygon( int color, int numPoints, const float* points );
 #endif
 
 #endif
+

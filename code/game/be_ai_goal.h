@@ -116,3 +116,5 @@ void BotFreeGoalState(int handle);
 int BotSetupGoalAI(void);
 //shut down the goal AI
 void BotShutdownGoalAI(void);
+
+

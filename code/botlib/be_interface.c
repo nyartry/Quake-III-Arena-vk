@@ -659,3 +659,4 @@ botlib_export_t* GetBotLibAPI(int apiVersion, botlib_import_t* import)
 
 	return &be_botlib_export;
 }
+

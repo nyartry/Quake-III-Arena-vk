@@ -174,3 +174,4 @@ EXTERN void jpeg_idct_1x1
 #ifndef MULTIPLY16V16		/* default definition */
 #define MULTIPLY16V16(var1,var2)  ((var1) * (var2))
 #endif
+

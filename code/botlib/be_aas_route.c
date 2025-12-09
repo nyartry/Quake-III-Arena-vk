@@ -1868,3 +1868,4 @@ int AAS_NearestHideArea(int srcnum, vec3_t origin, int areanum, int enemynum, ve
 	}
 	return bestarea;
 }
+

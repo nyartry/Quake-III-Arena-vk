@@ -1869,3 +1869,4 @@ tree_t *BrushBSP(bspbrush_t *brushlist, vec3_t mins, vec3_t maxs)
 	return tree;
 } //end of the function BrushBSP
 
+

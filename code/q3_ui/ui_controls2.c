@@ -1667,3 +1667,4 @@ void UI_ControlsMenu( void ) {
 	Controls_MenuInit();
 	UI_PushMenu( &s_controls.menu );
 }
+

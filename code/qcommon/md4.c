@@ -297,3 +297,4 @@ unsigned Com_BlockChecksumKey (void *buffer, int length, int key)
 
 	return val;
 }
+

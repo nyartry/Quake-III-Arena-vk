@@ -281,3 +281,4 @@ void Tree_PruneNodes(node_t *node)
 	Tree_PruneNodes_r(node);
 	Log_Print("%5i pruned nodes\n", c_pruned);
 } //end of the function Tree_PruneNodes
+

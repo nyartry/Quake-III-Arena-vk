@@ -837,3 +837,4 @@ void CM_ModelBounds( clipHandle_t model, vec3_t mins, vec3_t maxs ) {
 }
 
 
+

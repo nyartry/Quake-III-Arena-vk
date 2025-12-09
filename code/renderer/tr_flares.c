@@ -455,3 +455,4 @@ void RB_RenderFlares (void) {
     GFX_SetProjectionMatrix( cachedProjection );
 }
 
+

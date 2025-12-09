@@ -134,3 +134,4 @@ void AAS_FlipAreaFaces(tmp_area_t *tmparea);
 int AAS_GapFace(tmp_face_t *tmpface, int side);
 //returns true if the face is a ground face
 int AAS_GroundFace(tmp_face_t *tmpface);
+

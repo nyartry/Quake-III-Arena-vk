@@ -177,3 +177,4 @@ qboolean CL_Netchan_Process(netchan_t* chan, msg_t* msg)
 	newsize += msg->cursize;
 	return qtrue;
 }
+

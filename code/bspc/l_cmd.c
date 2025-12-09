@@ -1228,3 +1228,4 @@ int FS_FOpenFileRead( const char *filename, FILE **file, qboolean uniqueFILE )
 	*file = fopen(filename, "rb");
 	return (*file != NULL);
 } //end of the function FS_FOpenFileRead
+

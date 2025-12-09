@@ -179,3 +179,4 @@ typedef enum {
 #define	K_CHAR_FLAG		1024
 
 #endif
+

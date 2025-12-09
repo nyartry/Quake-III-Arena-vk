@@ -102,3 +102,5 @@ int BotAllocWeaponState(void);
 void BotFreeWeaponState(int weaponstate);
 //resets the whole weapon state
 void BotResetWeaponState(int weaponstate);
+
+

@@ -279,3 +279,4 @@ void UI_NetworkOptionsMenu( void ) {
 	UI_PushMenu( &networkOptionsInfo.menu );
 	Menu_SetCursorToItem( &networkOptionsInfo.menu, &networkOptionsInfo.network );
 }
+

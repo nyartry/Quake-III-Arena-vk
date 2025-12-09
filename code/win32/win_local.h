@@ -93,3 +93,4 @@ typedef struct
 } WinVars_t;
 
 extern WinVars_t	g_wv;
+

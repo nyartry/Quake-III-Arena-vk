@@ -1140,3 +1140,4 @@ void AAS_Create(char *aasfile)
 	//display creation time
 	Log_Print("\nAAS created in %5.0f seconds\n", I_FloatTime() - start_time);
 } //end of the function AAS_Create
+

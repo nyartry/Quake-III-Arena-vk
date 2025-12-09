@@ -226,3 +226,4 @@ skip:;
 
 	return i;
 } //end of the function TexinfoForBrushTexture
+

@@ -394,3 +394,5 @@ Key digits:
 #define QGR_KEY_FLAG_CAPTURE			1111110001
 
 #endif // _G_RANKINGS_H_
+
+

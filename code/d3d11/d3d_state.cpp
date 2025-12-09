@@ -427,3 +427,4 @@ void DestroyDrawState()
     Com_Memset( &g_DrawState, 0, sizeof( g_DrawState ) );
 }
 
+

@@ -222,3 +222,4 @@ jpeg_fdct_ifast (DCTELEM * data)
 }
 
 #endif /* DCT_IFAST_SUPPORTED */
+

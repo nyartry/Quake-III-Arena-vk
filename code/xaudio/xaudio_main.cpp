@@ -317,3 +317,4 @@ void XAudio_Activate( void )
 
     // Nothing required here.
 }
+

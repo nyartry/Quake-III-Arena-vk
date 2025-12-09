@@ -173,3 +173,4 @@ jzero_far (void FAR * target, size_t bytestozero)
   }
 #endif
 }
+

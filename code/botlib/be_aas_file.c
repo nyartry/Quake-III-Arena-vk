@@ -580,3 +580,4 @@ qboolean AAS_WriteAASFile(char *filename)
 	botimport.FS_FCloseFile(fp);
 	return qtrue;
 } //end of the function AAS_WriteAASFile
+

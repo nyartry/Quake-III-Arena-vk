@@ -1132,3 +1132,4 @@ void Q2_UnparseEntities (void)
 	entdatasize = end - buf + 1;
 } //end of the function Q2_UnparseEntities
 
+

@@ -106,3 +106,4 @@ void AAS_MeltAreaFaceWindings(void)
 	Log_Write("%6d edges melted\r\n", num_windingsplits);
 } //end of the function AAS_MeltAreaFaceWindings
 
+

@@ -3015,3 +3015,4 @@ void BotShutdownChatAI(void)
 	if (replychats) BotFreeReplyChat(replychats);
 	replychats = NULL;
 } //end of the function BotShutdownChatAI
+

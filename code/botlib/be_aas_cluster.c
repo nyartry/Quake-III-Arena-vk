@@ -1543,3 +1543,4 @@ void AAS_InitClustering(void)
 	botimport.Print(PRT_MESSAGE, "%6i total reachability areas\n", numreachabilityareas);
 	botimport.Print(PRT_MESSAGE, "%6i AAS memory/CPU usage (the lower the better)\n", total * 3);
 } //end of the function AAS_InitClustering
+

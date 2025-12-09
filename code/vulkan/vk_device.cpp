@@ -692,3 +692,4 @@ void VkDestroyInstance()
 	vkDestroyInstance(g_vkInstance, nullptr);
 	g_vkInstance = nullptr;
 }
+

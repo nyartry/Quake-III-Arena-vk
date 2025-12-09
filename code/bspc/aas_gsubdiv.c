@@ -654,3 +654,4 @@ void AAS_LadderSubdivision(void)
 	qprintf("\n");
 	Log_Write("%6i ladder subdivisions\r\n", numladdersubdivisions);
 } //end of the function AAS_LadderSubdivision
+

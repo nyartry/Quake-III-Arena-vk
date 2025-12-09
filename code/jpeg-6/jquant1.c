@@ -854,3 +854,4 @@ jinit_1pass_quantizer (j_decompress_ptr cinfo)
 }
 
 #endif /* QUANT_1PASS_SUPPORTED */
+

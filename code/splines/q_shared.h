@@ -814,3 +814,4 @@ void Info_NextPair( const char *(*s), char key[MAX_INFO_KEY], char value[MAX_INF
 
 #endif	// __Q_SHARED_H
 
+

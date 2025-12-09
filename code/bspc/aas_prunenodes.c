@@ -87,3 +87,4 @@ void AAS_PruneNodes(void)
 	AAS_PruneNodes_r(tmpaasworld.nodes);
 	Log_Print("%6d nodes pruned\r\n", c_numprunes);
 } //end of the function AAS_PruneNodes
+

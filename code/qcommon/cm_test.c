@@ -476,3 +476,4 @@ int CM_WriteAreaBits (byte *buffer, int area)
 	return bytes;
 }
 
+

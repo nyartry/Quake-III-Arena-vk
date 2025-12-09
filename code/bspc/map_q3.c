@@ -679,3 +679,4 @@ void Q3_ResetMapLoading(void)
 	memset(brushmodelnumbers, 0, MAX_MAPFILE_BRUSHES * sizeof(int));
 } //end of the function Q3_ResetMapLoading
 
+

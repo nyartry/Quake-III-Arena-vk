@@ -388,3 +388,4 @@ void AAS_MergeAreas(void)
 	//refresh the merged tree
 	AAS_RefreshMergedTree_r(tmpaasworld.nodes);
 } //end of the function AAS_MergeAreas
+

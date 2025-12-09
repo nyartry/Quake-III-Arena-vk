@@ -733,3 +733,4 @@ NET_Restart_f
 C_EXPORT void NET_Restart( void ) {
 	NET_Config( networkingEnabled );
 }
+

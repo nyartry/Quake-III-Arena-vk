@@ -640,3 +640,4 @@ jinit_phuff_decoder (j_decompress_ptr cinfo)
 }
 
 #endif /* D_PROGRESSIVE_SUPPORTED */
+

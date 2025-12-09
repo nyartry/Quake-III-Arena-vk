@@ -540,3 +540,4 @@ void R_DoneFreeType() {
 	registeredFontCount = 0;
 }
 
+

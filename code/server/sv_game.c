@@ -962,3 +962,4 @@ qboolean SV_GameCommand(void)
 	return VM_Call(gvm, GAME_CONSOLE_COMMAND);
 }
 
+

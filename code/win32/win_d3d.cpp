@@ -204,3 +204,4 @@ D3D_PUBLIC HWND D3DWnd_GetWindowHandle( void )
     return g_hWnd;
 }
 
+

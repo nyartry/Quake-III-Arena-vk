@@ -398,3 +398,4 @@ jinit_merged_upsampler (j_decompress_ptr cinfo)
 }
 
 #endif /* UPSAMPLE_MERGING_SUPPORTED */
+

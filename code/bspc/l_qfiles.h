@@ -89,3 +89,4 @@ quakefile_t *FindQuakeFiles(char *filter);
 int LoadQuakeFile(quakefile_t *qf, void **bufferptr);
 //read part of a Quake file into the buffer
 int ReadQuakeFile(quakefile_t *qf, void *buffer, int offset, int length);
+

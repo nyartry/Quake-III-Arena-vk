@@ -691,3 +691,4 @@ int SV_BotGetSnapshotEntity(int client, int sequence)
 	return svs.snapshotEntities[(frame->first_entity + sequence) % svs.numSnapshotEntities].number;
 }
 
+

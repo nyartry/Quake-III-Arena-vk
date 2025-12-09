@@ -267,3 +267,4 @@ D3D11_BLEND GetDestBlendConstant( int qConstant );
 D3D11_BLEND GetSrcBlendAlphaConstant( int qConstant );
 D3D11_BLEND GetDestBlendAlphaConstant( int qConstant );
 
+

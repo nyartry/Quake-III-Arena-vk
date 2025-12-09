@@ -2848,3 +2848,4 @@ void CG_ResetPlayerEntity(centity_t* cent)
 	}
 }
 
+

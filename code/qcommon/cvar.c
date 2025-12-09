@@ -1015,3 +1015,4 @@ void Cvar_Init(void)
 	Cmd_AddCommand("cvarlist", Cvar_List_f);
 	Cmd_AddCommand("cvar_restart", Cvar_Restart_f);
 }
+

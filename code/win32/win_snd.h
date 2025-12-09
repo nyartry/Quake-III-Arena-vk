@@ -40,3 +40,4 @@ void	DirectSound_Submit( int offset, int length );
 void    DirectSound_Activate(void);
 
 #endif
+

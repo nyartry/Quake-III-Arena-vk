@@ -1159,3 +1159,4 @@ static void IN_ShutdownMIDI( void )
 	Com_Memset( &s_midiInfo, 0, sizeof( s_midiInfo ) );
 }
 
+

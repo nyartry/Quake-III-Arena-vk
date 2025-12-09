@@ -193,3 +193,4 @@ inline angles_t& angles_t::Zero( void ) {
 }
 
 #endif /* !__MATH_ANGLES_H__ */
+

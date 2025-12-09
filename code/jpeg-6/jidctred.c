@@ -395,3 +395,4 @@ jpeg_idct_1x1 (j_decompress_ptr cinfo, jpeg_component_info * compptr,
 }
 
 #endif /* IDCT_SCALING_SUPPORTED */
+

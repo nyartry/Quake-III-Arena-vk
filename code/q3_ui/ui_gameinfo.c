@@ -818,3 +818,4 @@ void UI_InitGameinfo( void ) {
 		uis.demoversion = qfalse;
 	}
 }
+

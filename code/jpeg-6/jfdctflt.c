@@ -166,3 +166,4 @@ jpeg_fdct_float (FAST_FLOAT * data)
 }
 
 #endif /* DCT_FLOAT_SUPPORTED */
+

@@ -417,3 +417,4 @@ void UI_PreferencesMenu( void ) {
 	Preferences_MenuInit();
 	UI_PushMenu( &s_preferences.menu );
 }
+

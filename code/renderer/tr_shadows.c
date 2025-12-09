@@ -260,3 +260,4 @@ void RB_ProjectionShadowDeform( void ) {
 		xyz[2] -= light[2] * h;
 	}
 }
+

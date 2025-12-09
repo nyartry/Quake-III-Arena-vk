@@ -61,3 +61,4 @@ int AAS_EntityType(int entnum);
 //returns the model index of the entity
 int AAS_EntityModelindex(int entnum);
 
+

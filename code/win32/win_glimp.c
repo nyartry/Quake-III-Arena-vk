@@ -1589,3 +1589,4 @@ HWND GLimp_GetWindowHandle( void )
 {
     return glw_state.hWnd;
 }
+

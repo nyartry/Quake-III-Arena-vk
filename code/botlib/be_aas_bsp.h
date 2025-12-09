@@ -87,3 +87,4 @@ int AAS_FloatForBSPEpairKey(int ent, char *key, float *value);
 //get an integer for the BSP epair key
 int AAS_IntForBSPEpairKey(int ent, char *key, int *value);
 
+

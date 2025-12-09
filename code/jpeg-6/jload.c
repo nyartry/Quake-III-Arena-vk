@@ -143,3 +143,4 @@ int LoadJPG( const char *filename, unsigned char **pic, int *width, int *height 
   return 1;
 }
 
+

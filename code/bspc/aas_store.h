@@ -105,3 +105,4 @@ qboolean AAS_FindPlane(vec3_t normal, float dist, int *planenum);
 void AAS_AllocMaxAAS(void);
 //frees the maximum AAS memory for storage
 void AAS_FreeMaxAAS(void);
+

@@ -485,3 +485,4 @@ int AAS_LoadBSPFile(void)
 	bspworld.loaded = qtrue;
 	return BLERR_NOERROR;
 } //end of the function AAS_LoadBSPFile
+

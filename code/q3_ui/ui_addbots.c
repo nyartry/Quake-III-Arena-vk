@@ -410,3 +410,4 @@ void UI_AddBotsMenu( void ) {
 	UI_AddBotsMenu_Init();
 	UI_PushMenu( &addBotsMenuInfo.menu );
 }
+

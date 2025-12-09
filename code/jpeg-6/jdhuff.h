@@ -200,3 +200,4 @@ slowlabel: \
 EXTERN int jpeg_huff_decode JPP((bitread_working_state * state,
 		register bit_buf_type get_buffer, register int bits_left,
 		d_derived_tbl * htbl, int min_bits));
+

@@ -61,3 +61,4 @@ namespace Win8
 	    virtual Windows::ApplicationModel::Core::IFrameworkView^ CreateView();
     };
 }
+

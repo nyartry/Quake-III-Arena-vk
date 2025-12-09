@@ -91,3 +91,4 @@ void RotatePoint(vec3_t point, float matrix[3][3]);
 void CreateRotationMatrix(vec3_t angles, float matrix[3][3]);
 
 #endif
+

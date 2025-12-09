@@ -1091,3 +1091,4 @@ extern huffman_t clientHuffTables;
 #define CL_DECODE_START		4
 
 #endif // _QCOMMON_H_
+

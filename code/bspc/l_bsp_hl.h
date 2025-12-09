@@ -312,3 +312,4 @@ void HL_ParseEntities(void);
 void HL_UnparseEntities(void);
 
 #endif
+

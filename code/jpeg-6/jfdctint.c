@@ -281,3 +281,4 @@ jpeg_fdct_islow (DCTELEM * data)
 }
 
 #endif /* DCT_ISLOW_SUPPORTED */
+

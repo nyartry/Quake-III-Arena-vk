@@ -1295,3 +1295,4 @@ void MarkVisibleSides(tree_t *tree, int startbrush, int endbrush)
 	MarkVisibleSides_r (tree->headnode);
 } //end of the function MarkVisibleSides
 
+

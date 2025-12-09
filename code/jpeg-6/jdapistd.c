@@ -273,3 +273,4 @@ jpeg_finish_output (j_decompress_ptr cinfo)
 }
 
 #endif /* D_MULTISCAN_FILES_SUPPORTED */
+

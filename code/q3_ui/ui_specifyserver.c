@@ -219,3 +219,4 @@ void UI_SpecifyServerMenu( void )
 	UI_PushMenu( &s_specifyserver.menu );
 }
 
+

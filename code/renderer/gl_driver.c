@@ -489,3 +489,4 @@ void GLRB_DriverInit( void )
     Q_strncpyz( vdConfig.vendor_string, glState.vendor_string, sizeof( vdConfig.vendor_string ) );
     Q_strncpyz( vdConfig.version_string, glState.version_string, sizeof( vdConfig.version_string ) );
 }
+

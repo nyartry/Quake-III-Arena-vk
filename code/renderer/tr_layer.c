@@ -45,3 +45,4 @@ void            (* GFX_DebugSetOverdrawMeasureEnabled)( qboolean enabled ) = NUL
 void            (* GFX_DebugSetTextureMode)( const char* mode ) = NULL;
 void            (* GFX_DebugDrawPolygon)( int color, int numPoints, const float* points ) = NULL;
 #endif
+

@@ -43,3 +43,4 @@ struct StreamingVoiceContext : public IXAudio2VoiceCallback
     }
 };
 
+

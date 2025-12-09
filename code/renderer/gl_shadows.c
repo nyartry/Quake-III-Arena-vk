@@ -73,3 +73,4 @@ void GLRB_ShadowSilhouette( const float* edges, int edgeCount )
 	// reenable writing to the color buffer
 	qglColorMask( GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE );
 }
+

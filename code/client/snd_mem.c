@@ -402,3 +402,4 @@ qboolean S_LoadSound( sfx_t *sfx )
 void S_DisplayFreeMemory() {
 	Com_Printf("%d bytes free sound buffer memory, %d total used\n", inUse, totalInUse);
 }
+

@@ -506,3 +506,4 @@ void EA_Shutdown(void)
 	FreeMemory(botinputs);
 	botinputs = NULL;
 } //end of the function EA_Shutdown
+

@@ -1003,3 +1003,4 @@ tree_t *ProcessWorldBrushes(int brush_start, int brush_end)
 	//return the tree
 	return tree;
 } //end of the function ProcessWorldBrushes
+

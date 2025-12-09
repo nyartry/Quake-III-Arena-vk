@@ -775,3 +775,4 @@ void SV_Shutdown(char* finalmsg)
 	CL_Disconnect(qfalse);
 }
 
+

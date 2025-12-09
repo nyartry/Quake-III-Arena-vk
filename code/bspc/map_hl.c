@@ -1112,3 +1112,4 @@ void HL_LoadMapFromBSP(char *filename, int offset, int length)
 	qprintf("%5d map brushes\n", nummapbrushes);
 	qprintf("%5d clip brushes\n", hl_numclipbrushes);
 } //end of the function HL_LoadMapFromBSP
+

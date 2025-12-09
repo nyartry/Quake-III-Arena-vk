@@ -637,3 +637,4 @@ jinit_marker_writer (j_compress_ptr cinfo)
   cinfo->marker->write_file_trailer = write_file_trailer;
   cinfo->marker->write_tables_only = write_tables_only;
 }
+

@@ -127,3 +127,4 @@ void D3DWin8_NotifyWindowResize( int logicalSizeX, int logicalSizeY )
         Cbuf_AddText( "vid_restart\n" );
     }
 }
+

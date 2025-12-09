@@ -227,3 +227,4 @@ void UI_SystemConfigMenu( void ) {
 	Options_MenuInit();
 	UI_PushMenu ( &s_options.menu );
 }
+

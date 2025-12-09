@@ -5,3 +5,4 @@
 const d3dImage_t* GetImageRenderInfo( const image_t* image );
 void InitImages();
 void DestroyImages();
+

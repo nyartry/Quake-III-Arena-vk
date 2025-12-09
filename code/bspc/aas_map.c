@@ -847,3 +847,4 @@ void AAS_CreateMapBrushes(mapbrush_t *brush, entity_t *mapent, int addbevels)
 		} //end for
 	} //end else
 } //end of the function AAS_CreateMapBrushes
+

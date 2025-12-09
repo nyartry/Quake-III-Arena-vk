@@ -485,3 +485,4 @@ typedef struct
 	int		numareaportals;
 	int		firstareaportal;
 } darea_t;
+

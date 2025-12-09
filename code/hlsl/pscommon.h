@@ -15,3 +15,4 @@ float4 FinalColor(float4 c)
     clip((c.a - c_AlphaClip[1]) * c_AlphaClip[0]);
     return c;
 }
+

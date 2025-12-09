@@ -226,3 +226,4 @@ jpeg_write_tables (j_compress_ptr cinfo)
   /* We can use jpeg_abort to release memory. */
   jpeg_abort((j_common_ptr) cinfo);
 }
+

@@ -1265,3 +1265,4 @@ int LoadMapFromBSP(struct quakefile_s *qf)
 	//
 	return true;
 } //end of the function LoadMapFromBSP
+

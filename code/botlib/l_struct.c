@@ -460,3 +460,4 @@ int WriteStructure(FILE *fp, structdef_t *def, char *structure)
 	return WriteStructWithIndent(fp, def, structure, 0);
 } //end of the function WriteStructure
 
+

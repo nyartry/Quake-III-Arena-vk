@@ -23,3 +23,4 @@ void VkCopyBuffer(VkCommandBuffer& commandBuffer, VkBuffer& srcBuffer, VkBuffer&
 void VkCopyBufferToImage(VkCommandBuffer& commandBuffer, VkBuffer& buffer, VkImage& image, uint32_t width, uint32_t height);
 uint32_t AcquireNextSwapchainImage(VkDevice& device, VkSwapchainKHR& swapchain, VkSemaphore& fence);
 #endif
+

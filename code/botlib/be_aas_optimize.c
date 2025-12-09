@@ -310,3 +310,4 @@ void AAS_Optimize(void)
 	//print some nice stuff :)
 	botimport.Print(PRT_MESSAGE, "AAS data optimized.\n");
 } //end of the function AAS_Optimize
+

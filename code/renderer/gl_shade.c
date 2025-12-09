@@ -776,3 +776,4 @@ void GLRB_StageIteratorLightmappedMultitexture( const shaderCommands_t *input )
 		GLimp_LogComment( "glUnlockArraysEXT\n" );
 	}
 }
+

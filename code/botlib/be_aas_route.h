@@ -65,3 +65,4 @@ int AAS_PredictRoute(struct aas_predictroute_s *route, int areanum, vec3_t origi
 							int stopevent, int stopcontents, int stoptfl, int stopareanum);
 
 
+

@@ -1096,3 +1096,4 @@ void CG_ExecuteNewServerCommands( int latestSequence ) {
 		}
 	}
 }
+

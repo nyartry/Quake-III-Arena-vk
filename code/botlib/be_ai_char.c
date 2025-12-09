@@ -747,3 +747,4 @@ void BotShutdownCharacters(void)
 		}
 	}
 }
+

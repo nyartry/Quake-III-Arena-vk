@@ -148,3 +148,4 @@ angles_t& angles_t::Normalize180( void ) {
 	}
 	return *this;
 }
+

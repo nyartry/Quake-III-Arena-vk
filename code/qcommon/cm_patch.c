@@ -1769,3 +1769,4 @@ void CM_DrawDebugSurface( void (*drawPoly)(int color, int numPoints, float *poin
 	drawPoly( 4, v[0] );
 #endif
 }
+

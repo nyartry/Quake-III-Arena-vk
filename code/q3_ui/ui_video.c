@@ -1075,3 +1075,4 @@ void UI_GraphicsOptionsMenu( void ) {
 	Menu_SetCursorToItem( &s_graphicsoptions.menu, &s_graphicsoptions.graphics );
 }
 
+

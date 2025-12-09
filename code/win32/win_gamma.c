@@ -217,3 +217,4 @@ void WG_RestoreGamma( void )
 	}
 }
 
+

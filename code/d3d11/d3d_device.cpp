@@ -83,3 +83,4 @@ void GetSwapChainDescFromConfig( DXGI_SWAP_CHAIN_DESC1* scDesc )
 
 
 
+

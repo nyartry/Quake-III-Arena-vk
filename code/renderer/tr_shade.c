@@ -689,3 +689,4 @@ void RB_EndSurface( void ) {
 	tess.numIndexes = 0;
 }
 
+

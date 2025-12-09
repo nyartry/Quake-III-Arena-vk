@@ -151,3 +151,4 @@ void SNDDMA_Activate( void ) {
         s_soundDriver.Activate();
     }
 }
+

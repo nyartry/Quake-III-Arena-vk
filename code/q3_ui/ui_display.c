@@ -263,3 +263,4 @@ void UI_DisplayOptionsMenu( void ) {
 	UI_PushMenu( &displayOptionsInfo.menu );
 	Menu_SetCursorToItem( &displayOptionsInfo.menu, &displayOptionsInfo.display );
 }
+

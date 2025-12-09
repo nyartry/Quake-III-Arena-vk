@@ -1076,3 +1076,4 @@ int AAS_HorizontalVelocityForJump(float zvel, vec3_t start, vec3_t end, float *v
 	} //end if
 	return 1;
 } //end of the function AAS_HorizontalVelocityForJump
+

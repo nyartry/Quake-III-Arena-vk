@@ -1469,3 +1469,4 @@ void CM_TransformedBoxTrace( trace_t *results, const vec3_t start, const vec3_t 
 
 	*results = trace;
 }
+

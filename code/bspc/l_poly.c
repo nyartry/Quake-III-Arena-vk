@@ -1409,3 +1409,4 @@ winding_t *AAS_MergeWindings(winding_t *w1, winding_t *w2, vec3_t windingnormal)
 	return neww;
 } //end of the function AAS_MergeWindings*/
 //#endif //ME
+

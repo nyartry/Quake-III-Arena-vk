@@ -245,3 +245,4 @@ void QDECL ScriptError(script_t *script, char *str, ...);
 void QDECL ScriptWarning(script_t *script, char *str, ...);
 
 
+

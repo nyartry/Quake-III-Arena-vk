@@ -132,3 +132,4 @@ int GeneticParentsAndChildSelection(int numranks, float *ranks, int *parent1, in
 	*child = GeneticSelection(numranks, rankings);
 	return qtrue;
 } //end of the function GeneticParentsAndChildSelection
+

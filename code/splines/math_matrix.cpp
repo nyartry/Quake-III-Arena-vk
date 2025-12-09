@@ -132,3 +132,4 @@ void mat3_t::Clear( void ) {
 	mat[1].set( 0, 1, 0 );
 	mat[2].set( 0, 0, 1 );
 }
+

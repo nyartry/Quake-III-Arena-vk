@@ -292,3 +292,4 @@ void LibVarSetNotModified(char* var_name)
 		v->modified = qfalse;
 	} //end if
 } //end of the function LibVarSetNotModified
+

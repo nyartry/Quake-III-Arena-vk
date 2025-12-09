@@ -2174,3 +2174,4 @@ void UI_BotSelectMenu( char *bot ) {
 	UI_BotSelectMenu_Init( bot );
 	UI_PushMenu( &botSelectInfo.menu );
 }
+

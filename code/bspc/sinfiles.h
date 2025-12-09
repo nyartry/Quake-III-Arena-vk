@@ -363,3 +363,4 @@ typedef struct
 	int		numareaportals;
 	int		firstareaportal;
 } sin_darea_t;
+

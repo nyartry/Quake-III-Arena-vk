@@ -435,3 +435,4 @@ int AAS_NextEntity(int entnum)
 	} //end while
 	return 0;
 } //end of the function AAS_NextEntity
+

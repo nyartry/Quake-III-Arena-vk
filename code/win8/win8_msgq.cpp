@@ -19,3 +19,4 @@ namespace Win8
         return m_msgs.try_pop( *msg );
     }
 }
+

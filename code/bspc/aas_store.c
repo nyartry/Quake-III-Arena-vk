@@ -1080,3 +1080,4 @@ void AAS_StoreFile(char *filename)
 	Log_Write("%6d areas stored\r\n", aasworld.numareas);
 	aasworld.loaded = true;
 } //end of the function AAS_StoreFile
+

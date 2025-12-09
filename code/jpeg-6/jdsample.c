@@ -476,3 +476,4 @@ jinit_upsampler (j_decompress_ptr cinfo)
     }
   }
 }
+

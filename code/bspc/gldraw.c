@@ -230,3 +230,4 @@ void GLS_EndScene (void)
 	closesocket (draw_socket);
 	draw_socket = 0;
 }
+

@@ -71,3 +71,4 @@ extern cfg_t cfg;
 
 void DefaultCfg(void);
 int LoadCfgFile(char *filename);
+

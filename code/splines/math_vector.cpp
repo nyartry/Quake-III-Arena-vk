@@ -142,3 +142,4 @@ char *idVec3_t::string( void ) {
 
 	return s;
 }
+

@@ -210,3 +210,4 @@ void UI_SaveConfigMenu( void ) {
 	UI_SaveConfigMenu_Init();
 	UI_PushMenu( &saveConfig.menu );
 }
+

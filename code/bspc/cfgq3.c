@@ -82,3 +82,4 @@ settings
 	rs_falldamage10				500
 	rs_maxjumpfallheight		450
 } //end settings
+

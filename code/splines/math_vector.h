@@ -572,3 +572,4 @@ ID_INLINE float& idVec5_t::operator[]( int index ) {
 }
 
 #endif /* !__MATH_VECTOR_H__ */
+

@@ -287,3 +287,4 @@ void AddPointToBounds(const vec3_t v, vec3_t mins, vec3_t maxs)
 			maxs[i] = val;
 	}
 }
+

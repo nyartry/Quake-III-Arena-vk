@@ -580,3 +580,4 @@ void VKDrv_DebugSetTextureMode(const char* mode)
 void VKDrv_DebugDrawPolygon(int color, int numPoints, const float* points)
 {
 }
+

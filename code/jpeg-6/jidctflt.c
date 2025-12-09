@@ -239,3 +239,4 @@ jpeg_idct_float (j_decompress_ptr cinfo, jpeg_component_info * compptr,
 }
 
 #endif /* DCT_FLOAT_SUPPORTED */
+

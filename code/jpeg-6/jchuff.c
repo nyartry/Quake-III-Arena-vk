@@ -844,3 +844,4 @@ jinit_huff_encoder (j_compress_ptr cinfo)
 #endif
   }
 }
+

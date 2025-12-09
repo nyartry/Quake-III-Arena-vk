@@ -661,3 +661,4 @@ int ReadQuakeFile(quakefile_t *qf, void *buffer, int offset, int length)
 		return length;
 	} //end else
 } //end of the function ReadQuakeFile
+

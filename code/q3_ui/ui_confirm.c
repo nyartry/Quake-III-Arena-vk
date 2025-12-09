@@ -293,3 +293,4 @@ void UI_Message( const char **lines ) {
 
 	Menu_SetCursorToItem( &s_confirm.menu, &s_confirm.yes );
 }
+

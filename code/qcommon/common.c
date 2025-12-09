@@ -3598,3 +3598,4 @@ void Field_CompleteCommand(field_t * field)
 	Cmd_CommandCompletion(PrintMatches);
 	Cvar_CommandCompletion(PrintMatches);
 }
+

@@ -511,3 +511,4 @@ void DestroyTessBuffers( d3dTessBuffers_t* tess )
     Com_Memset( tess, 0, sizeof( *tess ) );
 }
 
+

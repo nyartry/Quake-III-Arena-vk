@@ -886,3 +886,4 @@ void 	GetVectorForKey (entity_t *ent, char *key, vec3_t vec)
 	vec[1] = v2;
 	vec[2] = v3;
 } //*/
+

@@ -10,3 +10,4 @@ void D3DWin8_NotifyWindowResize( int logicalSizeX, int logicalSizeY );
 void D3DWin8_CleanupDeferral();
 
 #endif
+

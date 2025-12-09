@@ -1184,3 +1184,4 @@ void Sin_PrintBSPFileSizes (void)
 	Log_Print("       lightdata    %7i\n", sin_lightdatasize);
 	Log_Print("       visdata      %7i\n", sin_visdatasize);
 }
+

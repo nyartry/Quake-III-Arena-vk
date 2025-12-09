@@ -740,3 +740,4 @@ qboolean	NET_StringToAdr( const char *s, netadr_t *a ) {
 	return qtrue;
 }
 
+

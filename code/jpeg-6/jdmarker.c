@@ -1050,3 +1050,4 @@ jinit_marker_reader (j_decompress_ptr cinfo)
   /* Reset marker processing state */
   reset_marker_reader(cinfo);
 }
+

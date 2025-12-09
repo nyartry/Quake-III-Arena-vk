@@ -25,3 +25,4 @@ void DestroyBlendStates( d3dBlendStates_t* bs );
 
 void InitTessBuffers( d3dTessBuffers_t* tess );
 void DestroyTessBuffers( d3dTessBuffers_t* tess );
+

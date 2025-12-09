@@ -4,6 +4,7 @@
 #include "d3d_state.h"
 #include "d3d_image.h"
 #include "d3d_shaders.h"
+//#include "tr_local.h"
 
 void UpdateDirtyViewVS()
 {
@@ -618,3 +619,4 @@ void D3DDrv_DebugDrawPolygon( int color, int numPoints, const float* points )
 {
 
 }
+

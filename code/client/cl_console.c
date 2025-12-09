@@ -844,3 +844,4 @@ void Con_Close(void)
 	con.finalFrac = 0;				// none visible
 	con.displayFrac = 0;
 }
+

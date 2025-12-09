@@ -76,3 +76,4 @@ void toQuat( mat3_t &src, quat_t &dst ) {
 		dst[ k ]	= ( src[ k ][ i ] + src[ i ][ k ] ) * s;
 	}
 }
+

@@ -1308,3 +1308,4 @@ jinit_2pass_quantizer (j_decompress_ptr cinfo)
 }
 
 #endif /* QUANT_2PASS_SUPPORTED */
+

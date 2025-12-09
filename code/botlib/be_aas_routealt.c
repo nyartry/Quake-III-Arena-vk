@@ -238,3 +238,4 @@ void AAS_ShutdownAlternativeRouting(void)
 	numclusterareas = 0;
 #endif
 } //end of the function AAS_ShutdownAlternativeRouting
+

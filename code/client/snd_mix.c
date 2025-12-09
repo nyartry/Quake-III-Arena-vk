@@ -686,3 +686,4 @@ void S_PaintChannels( int endtime ) {
 		s_paintedtime = end;
 	}
 }
+

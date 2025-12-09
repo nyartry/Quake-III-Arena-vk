@@ -288,3 +288,4 @@ void UI_ModsMenu( void ) {
 	UI_Mods_MenuInit();
 	UI_PushMenu( &s_mods.menu );
 }
+

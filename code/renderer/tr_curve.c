@@ -622,3 +622,4 @@ srfGridMesh_t *R_GridInsertRow( srfGridMesh_t *grid, int row, int column, vec3_t
 	VectorCopy(lodOrigin, grid->lodOrigin);
 	return grid;
 }
+

@@ -976,3 +976,4 @@ void MakeFaces (node_t *node)
 	qprintf ("%5i merged\n", c_merge);
 	qprintf ("%5i subdivided\n", c_subdivide);
 }
+

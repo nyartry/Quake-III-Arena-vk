@@ -250,3 +250,4 @@ int LoadCfgFile(char *filename)
 	Log_Print("using cfg file %s\n", filename);
 	return true;
 } //end of the function LoadCfgFile
+

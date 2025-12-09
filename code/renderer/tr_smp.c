@@ -107,3 +107,4 @@ void RSMP_WakeRenderer( void *data ) {
 	WaitForSingleObjectEx( renderActiveEvent, INFINITE, FALSE );
 }
 
+

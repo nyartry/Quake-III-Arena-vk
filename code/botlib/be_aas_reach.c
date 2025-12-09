@@ -4545,3 +4545,4 @@ void AAS_InitReachability(void)
 	//
 	AAS_SetWeaponJumpAreaFlags();
 } //end of the function AAS_InitReachable
+

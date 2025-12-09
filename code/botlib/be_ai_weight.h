@@ -81,3 +81,4 @@ void EvolveWeightConfig(weightconfig_t *config);
 void InterbreedWeightConfigs(weightconfig_t *config1, weightconfig_t *config2, weightconfig_t *configout);
 //frees cached weight configurations
 void BotShutdownWeights(void);
+

@@ -1033,3 +1033,4 @@ UI_SPLevelMenu_ReInit
 void UI_SPLevelMenu_ReInit( void ) {
 	levelMenuInfo.reinit = qtrue;
 }
+

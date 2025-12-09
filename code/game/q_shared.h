@@ -1544,3 +1544,5 @@ typedef enum _flag_status
 
 
 #endif	// __Q_SHARED_H
+
+

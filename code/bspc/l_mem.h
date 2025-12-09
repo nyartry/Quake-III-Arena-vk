@@ -49,3 +49,4 @@ int MemorySize(void *ptr);
 void PrintMemorySize(unsigned long size);
 int TotalAllocatedMemory(void);
 
+

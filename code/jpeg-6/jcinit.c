@@ -70,3 +70,4 @@ jinit_compress_master (j_compress_ptr cinfo)
    */
   (*cinfo->marker->write_file_header) (cinfo);
 }
+

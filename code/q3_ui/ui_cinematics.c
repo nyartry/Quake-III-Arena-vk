@@ -348,3 +348,4 @@ void UI_CinematicsMenu_f( void ) {
 	UI_CinematicsMenu();
 	Menu_SetCursorToItem( &cinematicsMenuInfo.menu, cinematicsMenuInfo.menu.items[n + 3] );
 }
+

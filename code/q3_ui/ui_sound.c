@@ -314,3 +314,4 @@ void UI_SoundOptionsMenu( void ) {
 	UI_PushMenu( &soundOptionsInfo.menu );
 	Menu_SetCursorToItem( &soundOptionsInfo.menu, &soundOptionsInfo.sound );
 }
+

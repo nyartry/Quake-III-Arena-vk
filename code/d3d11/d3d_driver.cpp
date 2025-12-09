@@ -391,3 +391,4 @@ D3D_PUBLIC void D3DDrv_DriverInit( void )
     SetupVideoConfig();
 }
 
+

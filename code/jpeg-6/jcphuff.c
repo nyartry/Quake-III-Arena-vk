@@ -827,3 +827,4 @@ jinit_phuff_encoder (j_compress_ptr cinfo)
 }
 
 #endif /* C_PROGRESSIVE_SUPPORTED */
+

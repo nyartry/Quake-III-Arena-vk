@@ -346,3 +346,4 @@ typedef unsigned int JDIMENSION;
 #endif
 
 #endif /* JPEG_INTERNAL_OPTIONS */
+

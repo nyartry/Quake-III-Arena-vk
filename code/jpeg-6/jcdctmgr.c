@@ -389,3 +389,4 @@ jinit_forward_dct (j_compress_ptr cinfo)
 #endif
   }
 }
+

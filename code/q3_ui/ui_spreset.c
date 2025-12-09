@@ -194,3 +194,4 @@ void UI_ResetMenu(void) {
 
 	Menu_SetCursorToItem( &s_reset.menu, &s_reset.no );
 }
+

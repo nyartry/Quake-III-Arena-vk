@@ -280,3 +280,4 @@ void AAS_MergeAreaPlaneFaces(void)
 	qprintf("\n");
 	Log_Write("%6d plane face merges\r\n", num_facemerges);
 } //end of the function AAS_MergeAreaPlaneFaces
+

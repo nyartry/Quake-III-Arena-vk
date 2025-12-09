@@ -347,3 +347,4 @@ void UI_InGameMenu( void ) {
 	InGame_MenuInit();
 	UI_PushMenu( &s_ingame.menu );
 }
+

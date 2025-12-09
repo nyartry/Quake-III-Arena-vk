@@ -296,3 +296,4 @@ void UI_DemosMenu( void ) {
 	Demos_MenuInit();
 	UI_PushMenu( &s_demos.menu );
 }
+

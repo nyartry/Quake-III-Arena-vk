@@ -547,3 +547,4 @@ qboolean AAS_WriteAASFile(char *filename)
 	return true;
 } //end of the function AAS_WriteAASFile
 
+

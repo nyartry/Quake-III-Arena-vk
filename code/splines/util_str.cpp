@@ -618,3 +618,4 @@ void TestStringClass
 #pragma warning(default : 4189)		// local variable is initialized but not referenced
 #pragma warning(disable : 4514)     // unreferenced inline function has been removed
 #endif
+

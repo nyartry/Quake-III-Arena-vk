@@ -19,3 +19,4 @@ void NET_OnMessageReceived(
     Thread-safe Quake functions
 */
 extern "C" int Sys_Milliseconds( void );
+

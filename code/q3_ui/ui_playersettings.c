@@ -521,3 +521,4 @@ void UI_PlayerSettingsMenu( void ) {
 	PlayerSettings_MenuInit();
 	UI_PushMenu( &s_playersettings.menu );
 }
+

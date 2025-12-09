@@ -632,3 +632,4 @@ jpeg_mem_term (j_common_ptr cinfo)
   _fheapmin();
 #endif
 }
+

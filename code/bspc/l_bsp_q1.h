@@ -273,3 +273,4 @@ void Q1_ParseEntities(void);
 void Q1_UnparseEntities(void);
 
 #endif
+

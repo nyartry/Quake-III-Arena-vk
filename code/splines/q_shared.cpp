@@ -974,3 +974,4 @@ int	ParseHex( const char *text ) {
 
 	return value;
 }
+

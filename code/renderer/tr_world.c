@@ -666,3 +666,4 @@ void R_AddWorldSurfaces (void) {
 	}
 	R_RecursiveWorldNode( tr.world->nodes, 15, ( 1 << tr.refdef.num_dlights ) - 1 );
 }
+

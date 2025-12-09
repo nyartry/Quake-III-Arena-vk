@@ -188,3 +188,4 @@ inline quat_t quat_t::operator-() {
 }
 
 #endif /* !__MATH_QUATERNION_H__ */
+

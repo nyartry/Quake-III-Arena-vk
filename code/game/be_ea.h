@@ -64,3 +64,5 @@ void EA_ResetInput(int client);
 //setup and shutdown routines
 int EA_Setup(void);
 void EA_Shutdown(void);
+
+
